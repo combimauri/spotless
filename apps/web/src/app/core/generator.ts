@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { buildManualWrapped, buildRankedWrapped, buildWrapped, metadataRequestForRanked } from '@spotless/wrapped-core';
 import type { DetectedFile, ManualInput, MetadataResponse, Play, PlaySource, RankedInput, WrappedData } from '@spotless/wrapped-core';
 import { Api, PlaylistErrorCode, PlaylistImport } from './api';
+import { MyWraps } from './my-wraps';
 import { Session } from './session';
 import type { WorkerIn, WorkerOut } from './worker-protocol';
 
@@ -39,6 +40,7 @@ type Source = { kind: 'files'; files: File[] } | { kind: 'plays'; plays: Play[] 
 export class Generator {
   private readonly api = inject(Api);
   private readonly session = inject(Session);
+  private readonly mine = inject(MyWraps);
   private readonly router = inject(Router);
 
   readonly state = signal<GenState>({ step: 'idle' });
@@ -154,6 +156,8 @@ export class Generator {
     try {
       const saved = await this.api.saveWrap(data);
       this.session.set({ data: saved.data, slug: saved.slug, deleteToken: saved.deleteToken });
+      // the device's previous Wrapped (same year) was replaced on the server
+      await this.mine.refresh();
     } catch (err) {
       console.warn('could not save wrap; showing it locally only', err);
       this.session.set({ data });

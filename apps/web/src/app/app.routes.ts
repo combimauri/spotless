@@ -9,7 +9,7 @@ export const appRoutes: Route[] = [
   { path: 'generating', loadComponent: () => import('./features/generating/generating-page').then((m) => m.GeneratingPage) },
   { path: 'wrapped', loadComponent: () => import('./features/wrapped/wrapped-page').then((m) => m.WrappedPage) },
   { path: 'w/:slug', loadComponent: () => import('./features/wrapped/wrapped-page').then((m) => m.WrappedPage) },
-  { path: 'me', loadComponent: () => import('./features/me/me-page').then((m) => m.MePage) },
+  { path: 'me', redirectTo: '' },
   { path: 'demo', loadComponent: () => import('./features/demo/demo-page').then((m) => m.DemoPage) },
   { path: '**', redirectTo: '' },
 ];

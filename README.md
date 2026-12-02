@@ -59,7 +59,7 @@ Así fluyen los datos, de punta a punta:
 6. **Historias:** se muestran en `/wrapped` y se comparten como PNG o como link.
 
 - **Fondo «térmico»:** shader WebGL2 propio (`apps/web/src/app/ui/thermal-bg.ts`). Usa ruido simplex, lo convierte en curvas de nivel y lo colorea con una paleta tipo mapa de calor.
-- **Login con Google:** opcional. Se puede usar sin cuenta; con cuenta se guarda el historial por año en `/me`.
+- **Sin login: identidad por dispositivo.** La API le asigna a cada navegador un identificador aleatorio de 256 bits en una cookie `httpOnly` (`spotless_device`), que dura ~1 año y se renueva con cada visita. La base solo guarda su hash SHA-256. Cada dispositivo tiene **un Wrapped por año**: al crear uno nuevo, reemplaza al anterior y su link deja de funcionar. Desde el inicio se puede ver, crear uno nuevo o eliminar el propio. La cookie no pasa entre navegadores: el navegador interno de Instagram o WhatsApp, el modo incógnito o borrar los datos del navegador cuentan como otro dispositivo.
 
 ---
 
@@ -71,7 +71,7 @@ Requisitos:
 
 ```bash
 npm install
-cp .env.example .env          # completa GOOGLE_* si quieres login
+cp .env.example .env
 npm run db:up                 # Postgres 17 en Docker
 npm run db:migrate            # crea las tablas
 npx nx serve web              # levanta la API (:3000) y la web (:4200)
@@ -94,8 +94,6 @@ npx nx run-many -t build
 | `DATABASE_URL` | Postgres |
 | `API_PORT` | Puerto de la API (3000). No se llama `PORT` porque Nx carga el `.env` en todas las tareas y el servidor de Angular lo tomaría. |
 | `WEB_ORIGIN` / `PUBLIC_URL` | CORS, redirecciones y links para compartir |
-| `JWT_SECRET` | Cookie de sesión |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` | Login opcional con Google |
 
 
 ---
@@ -113,15 +111,13 @@ Para probar la imagen en local:
 docker build -t spotless .
 docker run --rm -e DATABASE_URL=postgresql://spotless:spotless@host.docker.internal:5432/spotless spotless npx prisma migrate deploy --config prisma.config.ts
 docker run -p 3100:3000 -e DATABASE_URL=postgresql://spotless:spotless@host.docker.internal:5432/spotless \
-  -e WEB_ORIGIN=http://localhost:3100 -e PUBLIC_URL=http://localhost:3100 -e JWT_SECRET=dev spotless
+  -e WEB_ORIGIN=http://localhost:3100 -e PUBLIC_URL=http://localhost:3100 spotless
 ```
 
 Variables en producción:
 - `DATABASE_URL`: la toma de la base de Railway.
 - `WEB_ORIGIN` y `PUBLIC_URL`: `https://${{RAILWAY_PUBLIC_DOMAIN}}`, o el dominio propio.
 - `TRUST_PROXY=1`.
-- `JWT_SECRET`: hay que definirla.
-- `GOOGLE_*`: opcionales.
 
 ## Pendientes conocidos
 

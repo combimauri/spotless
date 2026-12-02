@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
-import { Session } from '../../core/session';
+import { MyWraps } from '../../core/my-wraps';
+import { Artwork } from '../../ui/artwork';
+import { ConfirmDialog } from '../../ui/confirm-dialog';
 import { PageShell } from '../../ui/page-shell';
 import { ShareCard } from '../share/share-card';
 import { demoWrapped } from '../../core/demo-data';
@@ -9,7 +11,7 @@ import { demoWrapped } from '../../core/demo-data';
 @Component({
   selector: 'sl-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageShell, RouterLink, TranslatePipe, ShareCard],
+  imports: [PageShell, RouterLink, TranslatePipe, ShareCard, Artwork, ConfirmDialog],
   template: `
     <sl-page-shell [wide]="true">
       <section class="hero">
@@ -21,14 +23,27 @@ import { demoWrapped } from '../../core/demo-data';
             }
           </h1>
           <p class="lead rise-in" style="animation-delay: .16s">{{ 'home.lead' | t }}</p>
-          <div class="ctas rise-in" style="animation-delay: .24s">
-            <a routerLink="/start" class="pill pill-accent big">{{ 'home.cta' | t: { year: year } }}</a>
-            <a routerLink="/demo" class="pill pill-ghost big">{{ 'home.demo' | t }}</a>
-          </div>
-          @if (session.current(); as last) {
-            <a routerLink="/wrapped" class="resume rise-in" style="animation-delay: .3s">
-              ↻ {{ 'common.wrapped' | t: { year: last.data.year } }}
-            </a>
+          @if (mine.current(); as w) {
+            <!-- this device already has a Wrapped -->
+            <div class="mine rise-in" style="animation-delay: .24s">
+              <sl-artwork class="mine-art" [url]="w.topArtist?.imageUrl" [seed]="w.slug" [round]="true" />
+              <div class="mine-meta">
+                <p class="mine-title display">{{ 'home.mine.title' | t: { year: w.year } }}</p>
+                <p class="mine-sub">{{ mineSub() }}</p>
+              </div>
+            </div>
+            <div class="ctas rise-in" style="animation-delay: .3s">
+              <a [routerLink]="['/w', w.slug]" class="pill pill-accent big">{{ 'home.mine.view' | t }}</a>
+              <button type="button" class="pill pill-ghost big" (click)="dialog.set('replace')">{{ 'home.mine.create' | t }}</button>
+            </div>
+            <button type="button" class="delete-link rise-in" style="animation-delay: .36s" (click)="dialog.set('delete')">
+              {{ 'home.mine.delete' | t }}
+            </button>
+          } @else {
+            <div class="ctas rise-in" style="animation-delay: .24s">
+              <a routerLink="/start" class="pill pill-accent big">{{ 'home.cta' | t: { year: year } }}</a>
+              <a routerLink="/demo" class="pill pill-ghost big">{{ 'home.demo' | t }}</a>
+            </div>
           }
         </div>
         <div class="cards" aria-hidden="true">
@@ -51,6 +66,29 @@ import { demoWrapped } from '../../core/demo-data';
         </ol>
       </section>
     </sl-page-shell>
+
+    @if (dialog() === 'replace') {
+      <sl-confirm-dialog
+        [title]="'home.mine.replaceTitle' | t"
+        [body]="'home.mine.replaceBody' | t"
+        [confirmLabel]="'home.mine.replaceConfirm' | t"
+        [cancelLabel]="'common.cancel' | t"
+        (cancelled)="dialog.set(null)"
+        (confirmed)="createNew()"
+      />
+    }
+    @if (dialog() === 'delete') {
+      <sl-confirm-dialog
+        [title]="'home.mine.deleteTitle' | t"
+        [body]="'home.mine.deleteBody' | t"
+        [confirmLabel]="'home.mine.deleteConfirm' | t"
+        [cancelLabel]="'common.cancel' | t"
+        [danger]="true"
+        [busy]="deleting()"
+        (cancelled)="dialog.set(null)"
+        (confirmed)="deleteMine()"
+      />
+    }
   `,
   styles: `
     .hero {
@@ -94,12 +132,46 @@ import { demoWrapped } from '../../core/demo-data';
       font-size: 16px;
       text-decoration: none;
     }
-    .resume {
-      display: inline-block;
-      margin-top: 18px;
+    .mine {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 12px 18px 12px 12px;
+      border-radius: 18px;
+      background: rgb(255 255 255 / 0.06);
+      border: 1px solid rgb(255 255 255 / 0.1);
+      backdrop-filter: blur(12px);
+      max-width: 460px;
+    }
+    .mine-art {
+      width: 56px;
+      flex: none;
+    }
+    .mine-meta {
+      min-width: 0;
+    }
+    .mine-title {
+      margin: 0;
+      font-size: 20px;
+      color: var(--lime);
+    }
+    .mine-sub {
+      margin: 4px 0 0;
       color: var(--ink-dim);
-      font-size: 14px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .delete-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: #ff8a80;
+      font-size: 13px;
       font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
     .cards {
       position: relative;
@@ -173,7 +245,34 @@ import { demoWrapped } from '../../core/demo-data';
 })
 export class HomePage {
   private readonly i18n = inject(I18n);
-  protected readonly session = inject(Session);
+  protected readonly mine = inject(MyWraps);
+  private readonly router = inject(Router);
+  protected readonly dialog = signal<'replace' | 'delete' | null>(null);
+  protected readonly deleting = signal(false);
+
+  protected readonly mineSub = computed(() => {
+    const w = this.mine.current();
+    if (!w) return '';
+    const parts = [w.topArtist?.name, w.playlistTitle].filter(Boolean);
+    return parts.join(' · ');
+  });
+
+  protected createNew() {
+    this.dialog.set(null);
+    this.router.navigate(['/start']);
+  }
+
+  protected async deleteMine() {
+    const w = this.mine.current();
+    if (!w) return;
+    this.deleting.set(true);
+    try {
+      await this.mine.remove(w.slug);
+    } finally {
+      this.deleting.set(false);
+      this.dialog.set(null);
+    }
+  }
   protected readonly year = new Date().getFullYear();
   protected readonly demo = demoWrapped();
   protected readonly titleLines = computed(() => this.i18n.t('home.title').split('\n'));

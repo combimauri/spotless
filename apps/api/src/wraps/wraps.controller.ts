@@ -9,11 +9,12 @@ import {
   Post,
   Query,
   Req,
+  Res,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { WrappedData } from '@spotless/wrapped-core';
-import type { Request } from 'express';
-import { SessionService } from '../auth/session.service';
+import type { Request, Response } from 'express';
+import { DeviceService } from '../device/device.service';
 import { validateWrappedData } from './wrap-validation';
 import { CreateWrapDto } from './wraps.dto';
 import { CreatedWrap, WrapsService } from './wraps.service';
@@ -22,17 +23,21 @@ import { CreatedWrap, WrapsService } from './wraps.service';
 export class WrapsController {
   constructor(
     private readonly wraps: WrapsService,
-    private readonly sessions: SessionService,
+    private readonly device: DeviceService,
   ) {}
 
   @Post()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  async create(@Body() body: CreateWrapDto, @Req() req: Request): Promise<CreatedWrap> {
+  async create(
+    @Body() body: CreateWrapDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<CreatedWrap> {
     const errors = validateWrappedData(body.data);
     if (errors.length) throw new BadRequestException({ error: 'invalid_wrapped_data', details: errors });
     return this.wraps.create(
       { data: body.data as unknown as WrappedData, twinOptIn: body.twinOptIn, country: body.country },
-      this.sessions.userIdFrom(req),
+      this.device.ensure(req, res),
     );
   }
 
@@ -48,7 +53,7 @@ export class WrapsController {
     @Headers('x-delete-token') token: string | undefined,
     @Req() req: Request,
   ): Promise<{ deleted: true }> {
-    await this.wraps.delete(slug, token, this.sessions.userIdFrom(req));
+    await this.wraps.delete(slug, token, this.device.peek(req));
     return { deleted: true };
   }
 }

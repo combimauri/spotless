@@ -10,16 +10,6 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        String   @id @default(cuid())
-  googleId  String   @unique
-  email     String?
-  name      String?
-  avatarUrl String?
-  createdAt DateTime @default(now())
-  wraps     Wrap[]
-}
-
 model Wrap {
   id              String   @id @default(cuid())
   /// Short url-safe public id (~10 chars).
@@ -28,20 +18,20 @@ model Wrap {
   /// Full WrappedData JSON (with API-filled usersCount/topPercent/audioTwin).
   data            Json
   minutes         Int
-  /// 'measured' | 'declared'
+  /// 'measured' | 'ranked' | 'declared'
   dataKind        String
   /// Top artist keys -> weight (0-1), used for audio twin matching.
   artistVector    Json
   country         String?
   twinOptIn       Boolean  @default(false)
-  userId          String?
-  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// SHA-256 of the anonymous device id (cookie). One wrap per device and year.
+  deviceIdHash    String?
   deleteTokenHash String
   createdAt       DateTime @default(now())
 
   @@index([year])
   @@index([year, dataKind, minutes])
-  @@index([userId])
+  @@index([deviceIdHash, year])
 }
 
 model TrackMetaCache {

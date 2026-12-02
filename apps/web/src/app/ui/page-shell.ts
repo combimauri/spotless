@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Auth } from '../core/auth';
 import { I18n, TranslatePipe } from '../core/i18n/i18n';
 import { Logo } from './logo';
 import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
@@ -21,17 +20,6 @@ import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
         <button type="button" class="lang" (click)="i18n.toggle()" [attr.aria-label]="'common.language' | t">
           {{ i18n.lang() === 'es' ? 'EN' : 'ES' }}
         </button>
-        @if (auth.me(); as me) {
-          <a routerLink="/me" class="avatar" [attr.aria-label]="'common.myWraps' | t">
-            @if (me.avatarUrl) {
-              <img [src]="me.avatarUrl" alt="" referrerpolicy="no-referrer" />
-            } @else {
-              {{ me.name.charAt(0) }}
-            }
-          </a>
-        } @else if (showLogin()) {
-          <button type="button" class="login" (click)="auth.login()">{{ 'common.login' | t }}</button>
-        }
       </nav>
     </header>
     <main [class.wide]="wide()">
@@ -77,8 +65,7 @@ import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
       align-items: center;
       gap: 10px;
     }
-    .lang,
-    .login {
+    .lang {
       height: 34px;
       padding: 0 14px;
       border-radius: 999px;
@@ -86,23 +73,6 @@ import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
       backdrop-filter: blur(10px);
       font-size: 13px;
       font-weight: 700;
-    }
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      background: var(--lavender);
-      color: #111;
-      font-weight: 800;
-      text-decoration: none;
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
     }
     main {
       position: relative;
@@ -124,24 +94,11 @@ import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
       color: var(--ink-faint);
       padding: 0 20px calc(20px + var(--safe-bottom));
     }
-    @media (max-width: 420px) {
-      .login {
-        font-size: 0;
-        width: 34px;
-        padding: 0;
-        &::before {
-          content: 'G';
-          font-size: 14px;
-        }
-      }
-    }
   `,
 })
 export class PageShell {
   readonly palette = input<ThermalPalette>('lime');
   readonly mode = input<ThermalMode>('edges');
   readonly wide = input(false);
-  readonly showLogin = input(true);
   protected readonly i18n = inject(I18n);
-  protected readonly auth = inject(Auth);
 }

@@ -6,6 +6,8 @@ import type { MetadataRequest, MetadataResponse, WrappedData } from '@spotless/w
 export interface SavedWrap {
   slug: string;
   deleteToken: string;
+  /** Previous Wrapped of this device (same year) that the new one replaced. */
+  replaced?: string[];
   data: WrappedData;
 }
 
@@ -34,18 +36,14 @@ export interface SearchAlbum {
 export type SearchType = 'artist' | 'track' | 'album';
 export type SearchResult<T extends SearchType> = T extends 'artist' ? SearchArtist : T extends 'track' ? SearchTrack : SearchAlbum;
 
-export interface Me {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl?: string;
-}
-export interface MyWrap {
+/** A Wrapped created from this device (anonymous device cookie, no login). */
+export interface DeviceWrap {
   slug: string;
   year: number;
   createdAt: string;
   minutes: number;
-  dataKind: 'measured' | 'declared';
+  dataKind: 'measured' | 'ranked' | 'declared';
+  playlistTitle?: string;
   topArtist?: { name: string; imageUrl?: string };
 }
 
@@ -120,20 +118,9 @@ export class Api {
     return firstValueFrom(this.http.get<{ year: number; usersCount: number }>('/api/stats', { params: { year } }));
   }
 
-  me(): Promise<Me> {
-    return firstValueFrom(this.http.get<Me>('/api/auth/me', { withCredentials: true }));
-  }
-
-  myWraps(): Promise<MyWrap[]> {
-    return firstValueFrom(this.http.get<MyWrap[]>('/api/me/wraps', { withCredentials: true }));
-  }
-
-  logout(): Promise<unknown> {
-    return firstValueFrom(this.http.post('/api/auth/logout', {}, { withCredentials: true }));
-  }
-
-  loginUrl(): string {
-    return '/api/auth/google';
+  /** This device's Wrapped (the API identifies the device with an httpOnly cookie). */
+  deviceWraps(): Promise<DeviceWrap[]> {
+    return firstValueFrom(this.http.get<DeviceWrap[]>('/api/device/wraps', { withCredentials: true }));
   }
 
   /** Public share link (server renders Open Graph tags, then redirects to /w/:slug). */

@@ -11,7 +11,7 @@ const ORDER: GenStep[] = ['reading', 'counting', 'enriching', 'building', 'savin
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageShell, TranslatePipe, RouterLink],
   template: `
-    <sl-page-shell palette="prism" mode="ripples" [showLogin]="false">
+    <sl-page-shell palette="prism" mode="ripples">
       @let s = gen.state();
       @if (s.step === 'error') {
         <div class="center">

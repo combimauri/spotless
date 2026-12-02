@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MyWraps } from '../../core/my-wraps';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../core/i18n/i18n';
 import { PageShell } from '../../ui/page-shell';
@@ -11,6 +12,9 @@ import { PageShell } from '../../ui/page-shell';
     <sl-page-shell palette="lavender">
       <h1 class="display title rise-in">{{ 'connect.title' | t }}</h1>
       <p class="lead rise-in" style="animation-delay: .06s">{{ 'connect.lead' | t }}</p>
+      @if (mine.current(); as w) {
+        <p class="replace-note rise-in" role="note">{{ 'connect.replaceNotice' | t: { year: w.year } }}</p>
+      }
       <div class="options">
         @for (o of options; track o.key; let i = $index) {
           <a class="option rise-in" [routerLink]="o.link" [style.--c]="o.color" [style.animation-delay]="0.12 + i * 0.07 + 's'">
@@ -31,6 +35,16 @@ import { PageShell } from '../../ui/page-shell';
       color: var(--ink-dim);
       margin: 12px 0 28px;
       line-height: 1.5;
+    }
+    .replace-note {
+      margin: -12px 0 22px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--amber) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+      color: var(--amber);
+      font-size: 13.5px;
+      line-height: 1.45;
     }
     .options {
       display: flex;
@@ -87,6 +101,7 @@ import { PageShell } from '../../ui/page-shell';
   `,
 })
 export class ConnectPage {
+  protected readonly mine = inject(MyWraps);
   protected readonly options = [
     { key: 'playlist', link: '/start/playlist', color: 'var(--lime)' },
     { key: 'upload', link: '/start/upload', color: 'var(--coral)' },

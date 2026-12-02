@@ -1,0 +1,66 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Param,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { WrappedData } from '@spotless/wrapped-core';
+import type { Request } from 'express';
+import { SessionService } from '../auth/session.service';
+import { validateWrappedData } from './wrap-validation';
+import { CreateWrapDto } from './wraps.dto';
+import { CreatedWrap, WrapsService } from './wraps.service';
+
+@Controller('wraps')
+export class WrapsController {
+  constructor(
+    private readonly wraps: WrapsService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  @Post()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async create(@Body() body: CreateWrapDto, @Req() req: Request): Promise<CreatedWrap> {
+    const errors = validateWrappedData(body.data);
+    if (errors.length) throw new BadRequestException({ error: 'invalid_wrapped_data', details: errors });
+    return this.wraps.create(
+      { data: body.data as unknown as WrappedData, twinOptIn: body.twinOptIn, country: body.country },
+      this.sessions.userIdFrom(req),
+    );
+  }
+
+  @Get(':slug')
+  get(@Param('slug') slug: string) {
+    return this.wraps.get(slug);
+  }
+
+  @Delete(':slug')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  async remove(
+    @Param('slug') slug: string,
+    @Headers('x-delete-token') token: string | undefined,
+    @Req() req: Request,
+  ): Promise<{ deleted: true }> {
+    await this.wraps.delete(slug, token, this.sessions.userIdFrom(req));
+    return { deleted: true };
+  }
+}
+
+@Controller('stats')
+export class StatsController {
+  constructor(private readonly wraps: WrapsService) {}
+
+  @Get()
+  async stats(@Query('year') yearParam: string | undefined): Promise<{ year: number; usersCount: number }> {
+    const year = yearParam ? Number(yearParam) : new Date().getUTCFullYear();
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new BadRequestException('Invalid year');
+    return { year, usersCount: await this.wraps.usersCount(year) };
+  }
+}

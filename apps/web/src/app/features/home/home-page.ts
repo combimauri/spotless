@@ -1,0 +1,181 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { I18n, TranslatePipe } from '../../core/i18n/i18n';
+import { Session } from '../../core/session';
+import { PageShell } from '../../ui/page-shell';
+import { ShareCard } from '../share/share-card';
+import { demoWrapped } from '../../core/demo-data';
+
+@Component({
+  selector: 'sl-home-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PageShell, RouterLink, TranslatePipe, ShareCard],
+  template: `
+    <sl-page-shell [wide]="true">
+      <section class="hero">
+        <div class="copy">
+          <p class="eyebrow rise-in">{{ 'home.eyebrow' | t }}</p>
+          <h1 class="display title rise-in" style="animation-delay: .08s">
+            @for (line of titleLines(); track $index) {
+              <span>{{ line }}</span>
+            }
+          </h1>
+          <p class="lead rise-in" style="animation-delay: .16s">{{ 'home.lead' | t }}</p>
+          <div class="ctas rise-in" style="animation-delay: .24s">
+            <a routerLink="/start" class="pill pill-accent big">{{ 'home.cta' | t: { year: year } }}</a>
+            <a routerLink="/demo" class="pill pill-ghost big">{{ 'home.demo' | t }}</a>
+          </div>
+          @if (session.current(); as last) {
+            <a routerLink="/wrapped" class="resume rise-in" style="animation-delay: .3s">
+              ↻ {{ 'common.wrapped' | t: { year: last.data.year } }}
+            </a>
+          }
+        </div>
+        <div class="cards" aria-hidden="true">
+          <sl-share-card class="card c1" [data]="demo" variant="moments" />
+          <sl-share-card class="card c2" [data]="demo" variant="year" />
+          <sl-share-card class="card c3" [data]="demo" variant="identity" />
+        </div>
+      </section>
+
+      <section class="how">
+        <h2 class="display">{{ 'home.how' | t }}</h2>
+        <ol>
+          @for (s of steps(); track $index) {
+            <li>
+              <span class="num n">{{ $index + 1 }}</span>
+              <h3>{{ s.t }}</h3>
+              <p>{{ s.d }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+    </sl-page-shell>
+  `,
+  styles: `
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+      min-height: min(72dvh, 640px);
+    }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .title {
+      font-size: clamp(34px, 6.4vw, 72px);
+      color: #fff;
+      span {
+        display: block;
+      }
+      span:last-child {
+        color: var(--lime);
+      }
+    }
+    .lead {
+      margin: 22px 0 30px;
+      max-width: 520px;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.5;
+      color: var(--ink-dim);
+    }
+    .ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .big {
+      height: 52px;
+      padding: 0 26px;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .resume {
+      display: inline-block;
+      margin-top: 18px;
+      color: var(--ink-dim);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .cards {
+      position: relative;
+      height: 520px;
+    }
+    .card {
+      position: absolute;
+      width: 220px;
+      border-radius: 12px;
+      box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+      animation: rise-in 0.9s var(--ease-out) both;
+    }
+    .c1 { left: 0; top: 50px; transform: rotate(-8deg); animation-delay: 0.2s; }
+    .c2 { left: 26%; top: 0; z-index: 2; animation-delay: 0.3s; }
+    .c3 { right: 0; top: 70px; transform: rotate(8deg); animation-delay: 0.4s; }
+
+    .how {
+      margin-top: 60px;
+      h2 {
+        font-size: clamp(22px, 3vw, 34px);
+        margin-bottom: 24px;
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      li {
+        padding: 22px;
+        border-radius: 18px;
+        background: rgb(255 255 255 / 0.05);
+        border: 1px solid rgb(255 255 255 / 0.08);
+        backdrop-filter: blur(12px);
+      }
+      .n {
+        font-size: 34px;
+        color: var(--lavender);
+      }
+      h3 {
+        margin: 12px 0 6px;
+        font-size: 17px;
+      }
+      p {
+        margin: 0;
+        color: var(--ink-dim);
+        line-height: 1.5;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: 0;
+        padding-top: 20px;
+      }
+      .cards {
+        height: 360px;
+        max-width: 420px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .card { width: 160px; }
+      .c2 { left: calc(50% - 80px); }
+      .how ol { grid-template-columns: 1fr; }
+    }
+  `,
+})
+export class HomePage {
+  private readonly i18n = inject(I18n);
+  protected readonly session = inject(Session);
+  protected readonly year = new Date().getFullYear();
+  protected readonly demo = demoWrapped();
+  protected readonly titleLines = computed(() => this.i18n.t('home.title').split('\n'));
+  protected readonly steps = computed(() => this.i18n.raw<{ t: string; d: string }[]>('home.steps'));
+}

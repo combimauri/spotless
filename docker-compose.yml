@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17
+    container_name: spotless-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: spotless
+      POSTGRES_USER: spotless
+      POSTGRES_PASSWORD: spotless
+    ports:
+      - '5432:5432'
+    volumes:
+      - spotless-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U spotless -d spotless']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  spotless-pgdata:

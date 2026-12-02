@@ -1,0 +1,6 @@
+Country,Track Identifier,Media type,Date Played,Hours,Play Duration Milliseconds,Source Type,Play Count,Skip Count,Ignore For Recommendations,Track Reference,Track Description
+BO,1,AUDIO,20240314,"8, 10",215000,IPHONE,2,1,,1,Miley Cyrus - Flowers
+BO,2,AUDIO,20240314,9,185000,IPHONE,1,0,,2,The Beatles - Here Comes the Sun - Remastered 2019
+BO,1,AUDIO,20240315,12,200000,IPHONE,1,0,,1,Miley Cyrus - Flowers
+BO,3,AUDIO,20240315,"9, 18",400000,IPHONE,2,0,,3,Other Artist - Other Song
+BO,4,AUDIO,20240317,,600000,IPHONE,3,1,,4,Bad Bunny - Tití Me Preguntó

@@ -1,0 +1,235 @@
+@let s = slide();
+@let d = data();
+
+@switch (s.kind) {
+  <!-- ------------------------------------------------------------ intro -->
+  @case ('intro-logo') {
+    <div class="center-stack">
+      <div class="logo-orb pop-in">
+        <sl-logo [size]="132" style="--logo-color: var(--lime); --logo-ink: var(--violet)" />
+      </div>
+      <p class="tap-hint fade-in" style="animation-delay: 0.8s">{{ 'story.tapToStart' | t }}</p>
+      <p class="hint fade-in" style="animation-delay: 1.1s">{{ 'story.startHint' | t }}</p>
+    </div>
+  }
+  @case ('intro-hello') {
+    <div class="center-stack">
+      <h1 class="display headline rise-in">
+        {{ d.displayName ? ('story.intro.hello' | t: { name: d.displayName }) : ('story.intro.helloAnon' | t) }}
+      </h1>
+    </div>
+  }
+  @case ('intro-count') {
+    <div class="center-stack">
+      <div class="globe pop-in" aria-hidden="true">
+        <sl-thermal-bg mode="full" palette="lavender" [energy]="2.2" [quality]="0.6" />
+      </div>
+      <p class="display sub-headline rise-in" style="animation-delay: 0.3s">
+        <span class="num inline-num" [slCountUp]="d.usersCount ?? 0" [duration]="2200"></span>
+        {{ ('story.intro.count' | t: { n: '' }).trim() }}
+      </p>
+      <p class="body rise-in" style="animation-delay: 0.5s">{{ 'story.intro.countSub' | t }}</p>
+    </div>
+  }
+
+  <!-- ------------------------------------------------------- generic text -->
+  @case ('text') {
+    <div class="center-stack">
+      <h2 class="display headline rise-in">{{ s.title }}</h2>
+      @if (s.sub) {
+        <p class="body rise-in" style="animation-delay: 0.25s">{{ s.sub }}</p>
+      }
+    </div>
+  }
+
+  <!-- -------------------------------------------------------- first track -->
+  @case ('first-track') {
+    @if (d.firstTrack; as f) {
+      <div class="center-stack first">
+        <p class="eyebrow fade-in">{{ firstWhen() }}</p>
+        <sl-artwork class="hero-art pop-in" [url]="f.artworkUrl" [seed]="f.key" [alt]="f.title" />
+        <h2 class="display headline-sm rise-in" style="animation-delay: 0.3s">{{ 'story.first.reveal' | t: { year: d.year } }}</h2>
+        <p class="body strong rise-in" style="animation-delay: 0.45s">
+          <b>{{ f.title }}</b> · {{ f.artist }}
+        </p>
+      </div>
+    }
+  }
+
+  <!-- ------------------------------------------------------------ minutes -->
+  @case ('minutes') {
+    <div class="center-stack">
+      <p class="display tier fade-in">{{ tierWord() }}</p>
+      <p class="num minutes-num" [slCountUp]="d.minutesListened"></p>
+      <p class="display unit rise-in" style="animation-delay: 0.2s">{{ 'story.minutes.unit' | t }}</p>
+      @if (d.topPercent && d.dataKind === 'measured') {
+        <p class="body small rise-in" style="animation-delay: 1.6s">{{ 'story.minutes.top' | t: { p: d.topPercent } }}</p>
+      } @else if (d.totals.activeDays) {
+        <p class="body small rise-in" style="animation-delay: 1.6s">{{ 'story.minutes.days' | t: { n: d.totals.activeDays } }}</p>
+      } @else if (d.dataKind !== 'measured') {
+        <p class="body small rise-in" style="animation-delay: 1.6s">{{ 'story.minutes.estimated' | t }}</p>
+      }
+    </div>
+  }
+
+  <!-- -------------------------------------------------------------- age -->
+  @case ('age-quiz') {
+    <sl-age-quiz [data]="d" (done)="next.emit()" />
+  }
+  @case ('age-reveal') {
+    @if (d.listeningAge; as age) {
+      <div class="center-stack">
+        <p class="display label rise-in">{{ 'story.age.reveal' | t }}</p>
+        <p class="num age-num pop-in" style="animation-delay: 0.2s">{{ age.age }}</p>
+        <p class="body rise-in" style="animation-delay: 0.6s">{{ 'story.age.because' | t: { from: age.eraStart, to: age.eraEnd } }}</p>
+      </div>
+    }
+  }
+
+  <!-- ----------------------------------------------------------- status -->
+  @case ('status') {
+    <div class="center-stack status">
+      <sl-status-art class="pop-in" [status]="d.soundStatus.id" />
+      <p class="display label rise-in" style="animation-delay: 0.3s">{{ 'story.status.label' | t }}</p>
+      <h2 class="display headline rise-in" style="animation-delay: 0.45s">{{ statusName() }}</h2>
+      <p class="body rise-in" style="animation-delay: 0.7s">{{ statusStat() }}</p>
+    </div>
+  }
+
+  <!-- ----------------------------------------------------------- genres -->
+  @case ('genres') {
+    <sl-genres-slide [data]="d" />
+  }
+
+  <!-- ------------------------------------------------------- #1 song -->
+  @case ('song-top') {
+    @if (d.topTracks[0]; as t) {
+      <div class="hero-slide">
+        <div class="hero-media">
+          <sl-artwork class="hero-full" [url]="t.artworkUrl" [seed]="t.key" [alt]="t.title" />
+          <div class="hero-fade"></div>
+        </div>
+        <div class="hero-copy">
+          <p class="display label rise-in">{{ 'story.songs.topLabel' | t }}</p>
+          <h2 class="display headline rise-in" style="animation-delay: 0.15s">{{ t.title }}</h2>
+          <p class="body strong rise-in" style="animation-delay: 0.3s">{{ t.artist }}</p>
+          @if (d.dataKind === 'measured') {
+            <p class="body small rise-in" style="animation-delay: 0.5s">
+              {{ 'story.songs.playedTimes' | t: { n: t.plays } }} ·
+              {{ 'story.songs.firstHeard' | t: { date: i18n.date(t.firstPlayedAt) } }}
+            </p>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ------------------------------------------------------ #1 artist -->
+  @case ('artist-top') {
+    @if (d.topArtists[0]; as a) {
+      <div class="hero-slide">
+        <div class="hero-media">
+          <sl-artwork class="hero-full" [url]="a.imageUrl" [seed]="a.key" [alt]="a.name" />
+          <div class="hero-fade"></div>
+        </div>
+        <div class="hero-copy">
+          <p class="display label rise-in">{{ 'story.artists.topLabel' | t }}</p>
+          <h2 class="display headline rise-in" style="animation-delay: 0.15s">{{ a.name }}</h2>
+          @if (d.dataKind === 'measured') {
+            <p class="body rise-in" style="animation-delay: 0.35s">{{ 'story.artists.topLine' | t: { n: a.minutes } }}</p>
+          } @else if (d.dataKind === 'ranked' && d.artistCards[0]) {
+            <p class="body rise-in" style="animation-delay: 0.35s">{{ 'story.artists.topLineRanked' | t: { n: d.artistCards[0].distinctTracks } }}</p>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ------------------------------------------------------- top 5 list -->
+  @case ('list') {
+    <div class="list-slide">
+      @if (listHero(); as hero) {
+        <div class="list-hero pop-in">
+          <sl-artwork [url]="hero.art" [seed]="hero.key" [round]="hero.round" [alt]="hero.title" />
+        </div>
+      }
+      <h2 class="display list-title rise-in">{{ listTitle() }}</h2>
+      <ol class="top-list">
+        @for (item of listItems(); track item.key; let i = $index) {
+          <li class="rise-in" [style.animation-delay]="0.15 + i * 0.09 + 's'">
+            <span class="rank">{{ i + 1 }}</span>
+            <sl-artwork class="thumb" [url]="item.art" [seed]="item.key" [round]="item.round" [alt]="item.title" />
+            <span class="meta">
+              <span class="title">{{ item.title }}</span>
+              @if (item.sub) {
+                <span class="sub">{{ item.sub }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+
+  <!-- ------------------------------------------------------------ albums -->
+  @case ('crate') {
+    <sl-crate-slide [data]="d" />
+  }
+
+  <!-- ------------------------------------------------------------- place -->
+  @case ('place') {
+    <div class="center-stack place">
+      <div class="place-scene pop-in" aria-hidden="true">
+        <sl-thermal-bg mode="warp" palette="amber" [energy]="0.6" [quality]="0.5" />
+      </div>
+      <p class="display label rise-in" style="animation-delay: 0.2s">{{ 'story.place.label' | t }}</p>
+      <h2 class="display headline-sm rise-in" style="animation-delay: 0.35s">{{ placeName() }}</h2>
+      <p class="body rise-in" style="animation-delay: 0.6s">{{ placeBecause() }}</p>
+    </div>
+  }
+
+  <!-- ----------------------------------------------------------- artists -->
+  @case ('pack') {
+    <sl-pack-slide [data]="d" />
+  }
+
+  <!-- -------------------------------------------------------------- twin -->
+  @case ('twin') {
+    @if (d.audioTwin; as twin) {
+      <div class="center-stack twin">
+        <div class="globe small pop-in" aria-hidden="true">
+          <sl-thermal-bg mode="full" palette="prism" [energy]="2" [quality]="0.6" />
+        </div>
+        <p class="display label rise-in">{{ 'story.twin.title' | t }}</p>
+        <h2 class="display headline-sm rise-in" style="animation-delay: 0.15s">
+          {{ twin.country ? ('story.twin.from' | t: { country: twin.country }) : ('story.twin.somewhere' | t) }}
+        </h2>
+        <p class="chip rise-in" style="animation-delay: 0.3s">{{ 'story.twin.similar' | t: { p: (twin.similarity * 100).toFixed(0) } }}</p>
+        <div class="twin-box rise-in" style="animation-delay: 0.45s">
+          <p class="eyebrow">{{ 'story.twin.connected' | t }}</p>
+          <p class="body strong">{{ twin.sharedArtists.join(' · ') }}@if (twin.sharedGenre) { · {{ twin.sharedGenre }} }</p>
+        </div>
+        @if (twin.suggestion; as sug) {
+          <div class="suggestion rise-in" style="animation-delay: 0.6s">
+            <sl-artwork class="thumb" [url]="sug.artworkUrl" [seed]="sug.title" [alt]="sug.title" />
+            <span class="meta">
+              <span class="eyebrow">{{ 'story.twin.suggestion' | t }}</span>
+              <span class="title">{{ sug.title }}</span>
+              <span class="sub">{{ sug.artist }}</span>
+            </span>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- ------------------------------------------------------ time machine -->
+  @case ('time-machine') {
+    <sl-time-machine-slide [data]="d" />
+  }
+
+  <!-- ----------------------------------------------------------- summary -->
+  @case ('summary') {
+    <sl-summary-slide [data]="d" [shareUrl]="shareUrl()" [canDelete]="canDelete()" (restart)="restart.emit()" (deleteWrap)="deleteWrap.emit()" />
+  }
+}

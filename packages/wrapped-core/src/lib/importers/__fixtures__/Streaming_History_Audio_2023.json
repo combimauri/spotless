@@ -1,0 +1,5 @@
+[
+  { "ts": "2023-06-01T20:03:00Z", "ms_played": 180000, "master_metadata_track_name": "Ella Baila Sola", "master_metadata_album_artist_name": "Eslabon Armado", "master_metadata_album_album_name": "DESVELADO", "skipped": false, "reason_end": "trackdone" },
+  { "ts": "2023-06-01T20:04:00Z", "ms_played": 5000, "master_metadata_track_name": "Calm Down", "master_metadata_album_artist_name": "Rema", "master_metadata_album_album_name": "Rave & Roses", "skipped": true, "reason_end": "fwdbtn" },
+  { "ts": "2023-06-01T21:00:00Z", "ms_played": 1500000, "master_metadata_track_name": null, "master_metadata_album_artist_name": null, "episode_name": "Some Podcast Episode" }
+]

@@ -1,0 +1,165 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--accent);
+  container-type: inline-size;
+  font-family: var(--font-body);
+}
+
+.top {
+  position: relative;
+  height: 52%;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+}
+
+.photo {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 6cqw 14cqw rgb(0 0 0 / 0.35);
+
+  &.square {
+    width: 70%;
+    --art-radius: 0;
+  }
+  &.round {
+    width: 72%;
+  }
+}
+
+.collage {
+  position: relative;
+  z-index: 1;
+  width: 86%;
+  aspect-ratio: 1;
+
+  .c {
+    position: absolute;
+    width: 44%;
+    --art-radius: 0;
+    box-shadow: 0 3cqw 8cqw rgb(0 0 0 / 0.4);
+  }
+  .c1 {
+    left: 20%;
+    top: 2%;
+  }
+  .c2 {
+    right: 2%;
+    top: 14%;
+  }
+  .c3 {
+    left: 2%;
+    top: 48%;
+  }
+  .c4 {
+    left: 40%;
+    top: 54%;
+  }
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6cqw;
+  padding: 3cqw 8cqw 0;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5cqw;
+
+  > div {
+    min-width: 0;
+  }
+}
+
+.k {
+  margin: 0 0 1.4cqw;
+  font-size: 3.4cqw;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--accent) 85%, white);
+}
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: 4.3cqw;
+    line-height: 1.28;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  span {
+    display: inline-block;
+    width: 4.8cqw;
+  }
+}
+
+.big,
+.mid {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 105%;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.big {
+  font-size: 6.6cqw;
+}
+.big.place {
+  font-size: 6.6cqw;
+}
+.big.long {
+  font-size: 5.2cqw;
+}
+.mid {
+  font-size: 5.8cqw;
+}
+.s {
+  margin: 1cqw 0 0;
+  font-size: 3.2cqw;
+  font-weight: 600;
+  color: #fff;
+  opacity: 0.85;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5cqw 8cqw 7cqw;
+
+  sl-logo {
+    --logo-color: var(--accent);
+  }
+  .url {
+    font-family: var(--font-display);
+    font-stretch: 110%;
+    font-weight: 800;
+    font-size: 3.6cqw;
+    letter-spacing: 0.02em;
+  }
+}

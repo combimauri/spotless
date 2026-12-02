@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { ArtistCard, WrappedData } from '@spotless/wrapped-core';
 import { AudioPlayer } from '../../../core/audio-player';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
@@ -12,7 +12,6 @@ import { Artwork } from '../../../ui/artwork';
   selector: 'sl-pack-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, Artwork],
-  host: { 'data-interactive': '' },
   template: `
     <div class="wrap">
       @if (!opened()) {
@@ -77,6 +76,8 @@ import { Artwork } from '../../../ui/artwork';
 })
 export class PackSlide {
   readonly data = input.required<WrappedData>();
+  /** Tapped after the last card was flipped: move on to the next story. */
+  readonly done = output<void>();
   protected readonly i18n = inject(I18n);
   private readonly audio = inject(AudioPlayer);
 
@@ -104,6 +105,8 @@ export class PackSlide {
       this.flipped.set(false);
       this.pos.update((p) => p + 1);
       this.playCard();
+    } else {
+      this.done.emit();
     }
   }
 

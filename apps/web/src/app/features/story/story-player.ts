@@ -85,14 +85,24 @@ import { captureElement, shareOrDownload } from '../share/capture';
       </header>
 
       <footer class="bottombar" data-chrome>
-        @if (index() < slides().length - 1) {
-          <div class="next">
-            <span class="next-label">{{ 'common.next' | t }}</span>
-            <button class="round-btn next-btn" type="button" (click)="next()" [attr.aria-label]="'common.next' | t">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
-            </button>
-          </div>
-        }
+        <nav class="nav" [attr.aria-label]="'common.brand' | t">
+          @if (index() > 0) {
+            <div class="nav-item" animate.enter="fade-in">
+              <span class="nav-label">{{ 'common.back' | t }}</span>
+              <button class="round-btn nav-btn prev-btn" type="button" (click)="prev()" [attr.aria-label]="'common.back' | t">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>
+              </button>
+            </div>
+          }
+          @if (index() < slides().length - 1) {
+            <div class="nav-item">
+              <span class="nav-label">{{ 'common.next' | t }}</span>
+              <button class="round-btn nav-btn next-btn" type="button" (click)="next()" [attr.aria-label]="'common.next' | t">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+              </button>
+            </div>
+          }
+        </nav>
         @if (slide().shareable) {
           <button class="pill share" type="button" (click)="shareStory()" [disabled]="sharing()" animate.enter="rise-in">
             {{ (sharing() ? 'story.sharing' : 'story.share') | t }}
@@ -178,6 +188,7 @@ export class StoryPlayer {
   }
 
   protected onKey(e: KeyboardEvent) {
+    this.audio.unlock();
     if (this.receipts()) {
       if (e.key === 'Escape') this.receipts.set(null);
       return;
@@ -198,6 +209,8 @@ export class StoryPlayer {
   }
 
   protected onPointerUp(e: PointerEvent) {
+    // pointerup is a user gesture: unlock audio before any control's click handler plays a song
+    this.audio.unlock();
     const start = this.downAt;
     this.downAt = null;
     if (!start || this.receipts()) return;

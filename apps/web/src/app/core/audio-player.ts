@@ -21,10 +21,22 @@ export class AudioPlayer {
   private fadeTimer = 0;
   private readonly volume = 0.85;
 
+  /** Call from any user gesture (tap/click/key): browsers only allow audio after one. */
   unlock() {
     if (this.unlocked) return;
     this.unlocked = true;
     const a = this.ensure();
+    if (this.current() && a.src) {
+      // a song was queued before the first gesture: start it now
+      a.muted = this.muted();
+      a.play()
+        .then(() => {
+          this.playing.set(true);
+          this.fadeTo(this.volume, 700);
+        })
+        .catch(() => this.playing.set(false));
+      return;
+    }
     // tiny silent play to satisfy autoplay policies
     a.muted = true;
     a.play().catch(() => undefined).finally(() => (a.muted = this.muted()));

@@ -8,13 +8,12 @@ import { CardVariant, ShareCard } from '../../share/share-card';
   selector: 'sl-summary-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, ShareCard],
-  host: { 'data-interactive': '' },
   template: `
     <div class="wrap">
       <h2 class="display title rise-in">{{ 'story.summary.title' | t: { year: data().year } }}</h2>
       <p class="hint fade-in">{{ 'story.summary.hint' | t }}</p>
 
-      <div class="carousel" (scroll)="onScroll($event)">
+      <div class="carousel" data-interactive (scroll)="onScroll($event)">
         @for (v of variants; track v; let i = $index) {
           <div class="slot" [class.active]="i === active()">
             <sl-share-card #card [data]="data()" [variant]="v" [paused]="busy()" />

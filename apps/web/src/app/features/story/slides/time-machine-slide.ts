@@ -9,7 +9,7 @@ const YEAR_COLORS = ['var(--coral)', 'var(--aqua)', 'var(--amber)', 'var(--laven
   selector: 'sl-time-machine-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, Artwork],
-  host: { 'data-interactive': '', '[style.--year-color]': 'color()' },
+  host: { '[style.--year-color]': 'color()' },
   template: `
     <div class="wrap">
       <div class="chips" role="tablist">

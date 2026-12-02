@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { WrappedData } from '@spotless/wrapped-core';
+import type { RankedTrack, WrappedData } from '@spotless/wrapped-core';
 import { AudioPlayer } from '../../../core/audio-player';
 import { TranslatePipe } from '../../../core/i18n/i18n';
 
@@ -7,7 +7,6 @@ import { TranslatePipe } from '../../../core/i18n/i18n';
   selector: 'sl-genres-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
-  host: { 'data-interactive': '' },
   template: `
     <div class="wrap">
       <h2 class="display title rise-in">{{ 'story.genres.title' | t }}</h2>
@@ -135,12 +134,35 @@ export class GenresSlide {
     queueMicrotask(() => this.select(0));
   }
 
+  /** Position inside each genre's song list (tapping the active genre advances it). */
+  private readonly cursor = new Map<string, number>();
+
   protected select(i: number) {
-    const d = this.data();
     const g = this.genres()[i];
     if (!g) return;
+    const pool = this.tracksFor(g.name, g.sampleTrackKey);
+    if (!pool.length) {
+      this.active.set(i);
+      return;
+    }
+    // Same genre tapped again → next song of that genre ("tap to switch songs").
+    const current = this.cursor.get(g.name) ?? -1;
+    const next = this.active() === i && current >= 0 ? (current + 1) % pool.length : Math.max(0, current);
+    this.cursor.set(g.name, next);
     this.active.set(i);
-    const track = d.topTracks.find((t) => t.key === g.sampleTrackKey) ?? d.topTracks[i];
-    if (track?.previewUrl) this.audio.play({ url: track.previewUrl, title: track.title, artist: track.artist });
+    const track = pool[next];
+    if (track.previewUrl) this.audio.play({ url: track.previewUrl, title: track.title, artist: track.artist });
+  }
+
+  /** Songs to rotate through for a genre: its sample, songs by artists of that genre, then the rest. */
+  private tracksFor(genre: string, sampleKey?: string): RankedTrack[] {
+    const d = this.data();
+    const name = genre.toLowerCase();
+    const artistGenres = new Map(d.topArtists.map((a) => [a.name.toLowerCase(), a.genres.map((x) => x.toLowerCase())]));
+    const playable = d.topTracks.filter((t) => !!t.previewUrl);
+    const sample = playable.find((t) => t.key === sampleKey);
+    const inGenre = playable.filter((t) => artistGenres.get(t.artist.toLowerCase())?.includes(name));
+    const ordered = [sample, ...inGenre, ...playable].filter((t): t is RankedTrack => !!t);
+    return [...new Map(ordered.map((t) => [t.key, t])).values()];
   }
 }

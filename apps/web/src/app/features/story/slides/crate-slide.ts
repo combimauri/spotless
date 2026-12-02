@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { Artwork } from '../../../ui/artwork';
@@ -8,7 +8,6 @@ import { Artwork } from '../../../ui/artwork';
   selector: 'sl-crate-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, Artwork],
-  host: { 'data-interactive': '' },
   template: `
     <div class="wrap">
       <button type="button" class="stack" [attr.aria-label]="'story.albums.swipe' | t" (pointerdown)="down($event)" (pointerup)="up($event)" (click)="advance()">
@@ -111,6 +110,8 @@ import { Artwork } from '../../../ui/artwork';
 })
 export class CrateSlide {
   readonly data = input.required<WrappedData>();
+  /** Tapped after the last album: move on to the next story. */
+  readonly done = output<void>();
   protected readonly i18n = inject(I18n);
   protected readonly tilts = [-4, 5, -7, 3, 6];
   /** #5 on top so the reveal ends on #1. */
@@ -132,6 +133,10 @@ export class CrateSlide {
   }
   protected advance(fromSwipe = false) {
     if (!fromSwipe && this.swiped) return;
-    this.pos.update((p) => Math.min(p + 1, this.order().length - 1));
+    if (this.pos() >= this.order().length - 1) {
+      if (!fromSwipe) this.done.emit();
+      return;
+    }
+    this.pos.update((p) => p + 1);
   }
 }

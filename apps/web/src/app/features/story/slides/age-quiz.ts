@@ -8,7 +8,6 @@ type Guess = 'younger' | 'same' | 'older';
   selector: 'sl-age-quiz',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
-  host: { 'data-interactive': '' },
   template: `
     <div class="wrap">
       <p class="display last rise-in">{{ 'story.age.lastYear' | t: { age: data().listeningAge?.previousAge } }}</p>

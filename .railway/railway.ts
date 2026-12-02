@@ -8,12 +8,14 @@
  * and one managed PostgreSQL database. Secrets are NOT stored here: they are set in
  * Railway (`railway variables --set ...`) and kept with preserve().
  */
-import { defineRailway, postgres, preserve, project, service } from 'railway/iac';
+import { defineRailway, github, postgres, preserve, project, service } from 'railway/iac';
 
 export default defineRailway(() => {
   const db = postgres('postgres');
 
   const app = service('spotless', {
+    // Deploys automatically on every push to main.
+    source: github('combimauri/spotless', { branch: 'main' }),
     build: { builder: 'DOCKERFILE', dockerfilePath: 'Dockerfile' },
     // Applies pending Prisma migrations before the new version receives traffic.
     preDeploy: 'npx prisma migrate deploy --config prisma.config.ts',

@@ -109,6 +109,15 @@ export const es = {
   },
   story: {
     tapToStart: 'Toca para empezar',
+    progress: 'Historia {n} de {total}',
+    exit: {
+      label: 'Salir de tu Wrapped',
+      title: '¿Salir de tu Wrapped?',
+      bodyOwn: 'Volverás a la pantalla para crear un Wrapped. El tuyo no se borra: puedes volver desde el inicio o con tu link.',
+      bodyOther: 'Volverás a la pantalla para crear tu propio Wrapped.',
+      cancel: 'Seguir viendo',
+      confirm: 'Salir',
+    },
     startHint: 'Sube el volumen',
     share: 'Compartir esta historia',
     sharing: 'Preparando imagen…',

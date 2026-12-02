@@ -13,7 +13,7 @@ import { StoryPlayer } from '../story/story-player';
   imports: [StoryPlayer],
   template: `
     @if (data(); as d) {
-      <sl-story-player [data]="d" [shareUrl]="shareUrl()" [canDelete]="canDelete()" [startAt]="start()" (deleteWrap)="remove()" />
+      <sl-story-player [data]="d" [shareUrl]="shareUrl()" [canDelete]="canDelete()" [startAt]="start()" (deleteWrap)="remove()" (exit)="leave()" />
     } @else if (missing()) {
       <div class="missing">
         <p class="display">{{ i18n.t('notFound') }}</p>
@@ -66,6 +66,11 @@ export class WrappedPage {
         this.router.navigate(['/start']);
       }
     });
+  }
+
+  /** Exit confirmed in the player: back to the creation screen. */
+  protected leave() {
+    this.router.navigate(['/start']);
   }
 
   protected async remove() {

@@ -59,9 +59,22 @@ import { captureElement, shareOrDownload } from '../share/capture';
         }
       </div>
 
-      <header class="topbar" data-chrome>
-        <button class="round-btn" type="button" (click)="prev()" [attr.aria-label]="'common.back' | t" [disabled]="index() === 0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      <header class="chrome-top" data-chrome>
+        <div
+          class="progress"
+          role="progressbar"
+          aria-valuemin="1"
+          [attr.aria-valuemax]="slides().length"
+          [attr.aria-valuenow]="index() + 1"
+          [attr.aria-label]="'story.progress' | t: { n: index() + 1, total: slides().length }"
+        >
+          @for (s of slides(); track s.id; let i = $index) {
+            <span class="seg" [class.seen]="i < index()" [class.current]="i === index()"><i></i></span>
+          }
+        </div>
+        <div class="topbar">
+        <button class="round-btn exit-btn" type="button" (click)="openExit()" [attr.aria-label]="'story.exit.label' | t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
         <div class="center">
           @if (audio.current() && audio.playing()) {
@@ -82,27 +95,10 @@ import { captureElement, shareOrDownload } from '../share/capture';
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" stroke-linecap="round"/></svg>
           }
         </button>
+        </div>
       </header>
 
       <footer class="bottombar" data-chrome>
-        <nav class="nav" [attr.aria-label]="'common.brand' | t">
-          @if (index() > 0) {
-            <div class="nav-item" animate.enter="fade-in">
-              <span class="nav-label">{{ 'common.back' | t }}</span>
-              <button class="round-btn nav-btn prev-btn" type="button" (click)="prev()" [attr.aria-label]="'common.back' | t">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>
-              </button>
-            </div>
-          }
-          @if (index() < slides().length - 1) {
-            <div class="nav-item">
-              <span class="nav-label">{{ 'common.next' | t }}</span>
-              <button class="round-btn nav-btn next-btn" type="button" (click)="next()" [attr.aria-label]="'common.next' | t">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
-              </button>
-            </div>
-          }
-        </nav>
         @if (slide().shareable) {
           <button class="pill share" type="button" (click)="shareStory()" [disabled]="sharing()" animate.enter="rise-in">
             {{ (sharing() ? 'story.sharing' : 'story.share') | t }}
@@ -118,6 +114,19 @@ import { captureElement, shareOrDownload } from '../share/capture';
       @if (receipts(); as kind) {
         <sl-receipts-sheet [kind]="kind" [data]="data()" (closed)="receipts.set(null)" />
       }
+
+      @if (exitOpen()) {
+        <div class="dialog-backdrop" data-chrome tabindex="-1" (click)="onExitBackdrop($event)" (keyup.escape)="exitOpen.set(false)" animate.enter="fade-in">
+          <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="exit-title" aria-describedby="exit-body" animate.enter="pop-in">
+            <h2 id="exit-title" class="display">{{ 'story.exit.title' | t }}</h2>
+            <p id="exit-body">{{ (canDelete() ? 'story.exit.bodyOwn' : 'story.exit.bodyOther') | t }}</p>
+            <div class="dialog-actions">
+              <button #exitCancel type="button" class="pill pill-ghost" (click)="exitOpen.set(false)">{{ 'story.exit.cancel' | t }}</button>
+              <button type="button" class="pill exit-confirm" (click)="confirmExit()">{{ 'story.exit.confirm' | t }}</button>
+            </div>
+          </div>
+        </div>
+      }
     </section>
   `,
   styleUrl: './story-player.scss',
@@ -129,6 +138,8 @@ export class StoryPlayer {
   /** Start at a given slide index (deep links / visual QA). */
   readonly startAt = input(0);
   readonly deleteWrap = output<void>();
+  /** User confirmed leaving the Wrapped (parent navigates to the creation screen). */
+  readonly exit = output<void>();
 
   protected readonly audio = inject(AudioPlayer);
   private readonly i18n = inject(I18n);
@@ -145,6 +156,8 @@ export class StoryPlayer {
   protected readonly accentVar = computed(() => ACCENT_VAR[this.slide().accent]);
   protected readonly receipts = signal<ListKind | null>(null);
   protected readonly sharing = signal(false);
+  protected readonly exitOpen = signal(false);
+  private readonly exitCancel = viewChild<ElementRef<HTMLButtonElement>>('exitCancel');
 
   private downAt: { x: number; y: number; t: number } | null = null;
 
@@ -153,6 +166,8 @@ export class StoryPlayer {
       const start = this.startAt();
       untracked(() => this.index.set(Math.max(0, Math.min(start, this.slides().length - 1))));
     });
+    // focus the safe choice when the exit dialog opens
+    effect(() => this.exitCancel()?.nativeElement.focus());
     // music follows the slide
     effect(() => {
       const s = this.slide();
@@ -187,8 +202,27 @@ export class StoryPlayer {
     this.index.set(i);
   }
 
+  protected openExit() {
+    this.receipts.set(null);
+    this.exitOpen.set(true);
+  }
+
+  protected confirmExit() {
+    this.exitOpen.set(false);
+    this.audio.stop();
+    this.exit.emit();
+  }
+
+  protected onExitBackdrop(e: MouseEvent) {
+    if (e.target === e.currentTarget) this.exitOpen.set(false);
+  }
+
   protected onKey(e: KeyboardEvent) {
     this.audio.unlock();
+    if (this.exitOpen()) {
+      if (e.key === 'Escape') this.exitOpen.set(false);
+      return;
+    }
     if (this.receipts()) {
       if (e.key === 'Escape') this.receipts.set(null);
       return;
@@ -213,7 +247,7 @@ export class StoryPlayer {
     this.audio.unlock();
     const start = this.downAt;
     this.downAt = null;
-    if (!start || this.receipts()) return;
+    if (!start || this.receipts() || this.exitOpen()) return;
     const target = e.target as HTMLElement;
     if (target.closest('button, a, input, [data-chrome], [data-interactive]')) return;
     const dx = e.clientX - start.x;

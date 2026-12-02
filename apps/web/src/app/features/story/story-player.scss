@@ -104,20 +104,59 @@
 
 /* ---------------------------------------------------------------- top bar */
 
-.topbar {
+.chrome-top {
   position: absolute;
   z-index: 5;
-  top: calc(12px + var(--safe-top));
-  left: 12px;
-  right: 12px;
+  top: calc(8px + var(--safe-top));
+  left: 10px;
+  right: 10px;
+}
+
+/* Instagram-style progress: seen = full, current = filling, upcoming = faint */
+.progress {
+  display: flex;
+  gap: 3px;
+  height: 3px;
+}
+
+.seg {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.28);
+  overflow: hidden;
+
+  i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+  }
+  &.seen i {
+    width: 100%;
+  }
+  &.current i {
+    animation: seg-fill 0.55s var(--ease-out) forwards;
+  }
+}
+
+@keyframes seg-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.topbar {
+  margin-top: 10px;
   display: grid;
   grid-template-columns: 36px 1fr 36px;
   align-items: center;
   gap: 10px;
-
-  .round-btn[disabled] {
-    opacity: 0.35;
-  }
 }
 
 .center {
@@ -199,55 +238,15 @@
   right: 14px;
   bottom: calc(14px + var(--safe-bottom));
   min-height: 64px;
-  /* [Back/Next] [Share pill] [TOP 20] — columns so they can never overlap */
+  /* [ empty ] [Share pill] [TOP 20]: equal side columns keep the pill centered */
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
   column-gap: 10px;
   pointer-events: none;
 
   > * {
     pointer-events: auto;
-  }
-}
-
-/* Back ↑ / Next ↓, bottom-left */
-.nav {
-  grid-column: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.nav-label {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgb(30 30 30 / 0.6);
-}
-
-.nav-btn {
-  width: 40px;
-  height: 40px;
-  background: rgb(60 60 80 / 0.6);
-}
-
-/* keep the centered share pill clear of the nav on narrow phones */
-@container story (max-width: 360px) {
-  .nav-label {
-    display: none;
-  }
-  .nav-btn {
-    width: 36px;
-    height: 36px;
   }
 }
 
@@ -295,4 +294,52 @@
 
 :host-context(.capturing) [data-chrome] {
   visibility: hidden;
+}
+
+/* ------------------------------------------------------------ exit dialog */
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.dialog {
+  width: min(100%, 340px);
+  padding: 24px 20px 20px;
+  border-radius: 20px;
+  background: #242424;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+  text-align: center;
+
+  h2 {
+    font-size: 22px;
+    color: var(--accent);
+    text-wrap: balance;
+  }
+  p {
+    margin: 12px 0 22px;
+    color: var(--ink-dim);
+    font-size: 14px;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+
+  .pill {
+    flex: 1;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
 }

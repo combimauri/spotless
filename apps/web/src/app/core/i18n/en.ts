@@ -111,6 +111,15 @@ export const en: Dict = {
   },
   story: {
     tapToStart: 'Tap to start',
+    progress: 'Story {n} of {total}',
+    exit: {
+      label: 'Leave your Wrapped',
+      title: 'Leave your Wrapped?',
+      bodyOwn: "You'll go back to the screen to make a Wrapped. Yours isn't deleted: come back from the home page or with your link.",
+      bodyOther: "You'll go back to the screen to make your own Wrapped.",
+      cancel: 'Keep watching',
+      confirm: 'Leave',
+    },
     startHint: 'Turn the volume up',
     share: 'Share this story',
     sharing: 'Preparing image…',

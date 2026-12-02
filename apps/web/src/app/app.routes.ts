@@ -10,6 +10,8 @@ export const appRoutes: Route[] = [
   { path: 'wrapped', loadComponent: () => import('./features/wrapped/wrapped-page').then((m) => m.WrappedPage) },
   { path: 'w/:slug', loadComponent: () => import('./features/wrapped/wrapped-page').then((m) => m.WrappedPage) },
   { path: 'me', redirectTo: '' },
+  { path: 'privacidad', loadComponent: () => import('./features/privacy/privacy-page').then((m) => m.PrivacyPage) },
+  { path: 'privacy', redirectTo: 'privacidad' },
   { path: 'demo', loadComponent: () => import('./features/demo/demo-page').then((m) => m.DemoPage) },
   { path: '**', redirectTo: '' },
 ];

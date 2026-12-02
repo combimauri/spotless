@@ -97,9 +97,9 @@ export class WrappedPage {
     });
   }
 
-  /** Exit confirmed in the player: back to the creation screen. */
+  /** Exit confirmed in the player: back to the home page. */
   protected leave() {
-    this.router.navigate(['/start']);
+    this.router.navigate(['/']);
   }
 
   protected async remove() {

@@ -125,8 +125,8 @@ export const en: Dict = {
     exit: {
       label: 'Leave your Wrapped',
       title: 'Leave your Wrapped?',
-      bodyOwn: "You'll go back to the screen to make a Wrapped. Yours isn't deleted: come back from the home page or with your link.",
-      bodyOther: "You'll go back to the screen to make your own Wrapped.",
+      bodyOwn: "You'll go back to the home page. Your Wrapped isn't deleted: you'll find it there and at your link.",
+      bodyOther: "You'll go back to the Spotless home page.",
       cancel: 'Keep watching',
       confirm: 'Leave',
     },
@@ -301,6 +301,53 @@ export const en: Dict = {
       delete: 'Delete my Wrapped',
       deleted: 'Your Wrapped was deleted.',
     },
+  },
+  cookies: {
+    label: 'Cookie notice',
+    text: 'We use a single, essential cookie to remember your Wrapped on this device without asking for an account. No advertising or tracking cookies.',
+    more: 'Learn more',
+    ok: 'Got it',
+  },
+  privacy: {
+    title: 'Privacy',
+    lead: 'Spotless works without accounts or login. This is exactly what we store, what we don\'t, and how to delete it.',
+    back: 'Back to home',
+    sections: [
+      {
+        t: 'What we store',
+        items: [
+          'One essential cookie ("spotless_device") with a random, anonymous identifier. It only lets us recognize your device and show you your Wrapped. It lasts up to 13 months and renews when you come back.',
+          "Our database doesn't store that identifier, only a hashed version that can't be reversed.",
+          'Your Wrapped: what you see in the stories (artists, songs, albums, genres, minutes, the name you typed and your playlist title). Anyone with the link can see it.',
+          'Your browser (local storage) remembers your language, a copy of your latest Wrapped and that you saw this notice.',
+        ],
+      },
+      {
+        t: "What we don't store",
+        items: [
+          'Files you upload (Apple Music, Google Takeout, Deezer…) are processed inside your browser and never reach our servers. We only send the names of your top songs and artists to look up artwork, previews and genres.',
+          "We don't keep your full listening history, your email or any contact details.",
+          "We don't use advertising cookies, third-party analytics or cross-site tracking.",
+        ],
+      },
+      {
+        t: 'Who we talk to',
+        items: [
+          'To read the playlist you give us, we load its public page on YouTube, Apple Music or Deezer.',
+          'For artwork, 30-second previews and genres we query the public Deezer and iTunes catalogs, sending only song and artist names.',
+          'Sound twin: we anonymously compare your top artists with other Wrapped. We never reveal who your twin is.',
+          'The app and database are hosted on Railway.',
+        ],
+      },
+      {
+        t: 'How to delete your data',
+        items: [
+          'On the home page, under "Your Wrapped", tap "Delete my Wrapped": it is removed from our servers and its link stops working.',
+          'Making a new Wrapped on the same device deletes the previous one.',
+          "If you clear your browser cookies we lose the link between your device and your Wrapped, so delete it from the home page first if you want it gone.",
+        ],
+      },
+    ],
   },
   notFound: "We couldn't find that Wrapped.",
 };

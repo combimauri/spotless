@@ -123,8 +123,8 @@ export const es = {
     exit: {
       label: 'Salir de tu Wrapped',
       title: '¿Salir de tu Wrapped?',
-      bodyOwn: 'Volverás a la pantalla para crear un Wrapped. El tuyo no se borra: puedes volver desde el inicio o con tu link.',
-      bodyOther: 'Volverás a la pantalla para crear tu propio Wrapped.',
+      bodyOwn: 'Volverás al inicio. Tu Wrapped no se borra: lo vas a encontrar ahí y en tu link.',
+      bodyOther: 'Volverás al inicio de Spotless.',
       cancel: 'Seguir viendo',
       confirm: 'Salir',
     },
@@ -299,6 +299,53 @@ export const es = {
       delete: 'Borrar mi Wrapped',
       deleted: 'Tu Wrapped fue borrado.',
     },
+  },
+  cookies: {
+    label: 'Aviso de cookies',
+    text: 'Usamos una sola cookie, esencial, para recordar tu Wrapped en este dispositivo sin pedirte una cuenta. No usamos cookies de publicidad ni de seguimiento.',
+    more: 'Más información',
+    ok: 'Entendido',
+  },
+  privacy: {
+    title: 'Privacidad',
+    lead: 'Spotless funciona sin cuentas ni login. Esto es exactamente lo que guardamos, lo que no, y cómo borrarlo.',
+    back: 'Volver al inicio',
+    sections: [
+      {
+        t: 'Qué guardamos',
+        items: [
+          'Una cookie esencial («spotless_device») con un identificador aleatorio y anónimo. Sirve solo para reconocer tu dispositivo y mostrarte tu Wrapped. Dura hasta 13 meses y se renueva cuando vuelves.',
+          'En nuestra base de datos no guardamos ese identificador, solo una versión cifrada (hash) que no permite recuperarlo.',
+          'Tu Wrapped: lo que ves en las historias (artistas, canciones, álbumes, géneros, minutos, el nombre que escribiste y el título de tu playlist). Es público para quien tenga el link.',
+          'En tu navegador (almacenamiento local) recordamos el idioma, una copia de tu último Wrapped y que ya viste este aviso.',
+        ],
+      },
+      {
+        t: 'Qué no guardamos',
+        items: [
+          'Los archivos que subes (Apple Music, Google Takeout, Deezer…) se procesan dentro de tu navegador: nunca llegan a nuestros servidores. Solo enviamos los nombres de tus canciones y artistas top para buscar portadas, previews y géneros.',
+          'No guardamos tu historial completo, ni tu email, ni datos de contacto.',
+          'No usamos cookies de publicidad, analítica de terceros ni seguimiento entre sitios.',
+        ],
+      },
+      {
+        t: 'Con quién hablamos',
+        items: [
+          'Para leer la playlist que nos indicas, consultamos su página pública en YouTube, Apple Music o Deezer.',
+          'Para portadas, previews de 30 segundos y géneros consultamos los catálogos públicos de Deezer e iTunes, enviando solo nombres de canciones y artistas.',
+          'Gemelo sonoro: comparamos de forma anónima tus artistas top con los de otros Wrapped. Nunca mostramos quién es tu gemelo.',
+          'La app y la base de datos están alojadas en Railway.',
+        ],
+      },
+      {
+        t: 'Cómo borrar tus datos',
+        items: [
+          'Desde el inicio, en «Tu Wrapped», toca «Eliminar mi Wrapped»: se borra de nuestros servidores y su link deja de funcionar.',
+          'Si creas un Wrapped nuevo en el mismo dispositivo, el anterior se borra.',
+          'Si borras las cookies de tu navegador, perdemos la relación entre tu dispositivo y tu Wrapped: bórralo antes desde el inicio si quieres que desaparezca.',
+        ],
+      },
+    ],
   },
   notFound: 'No encontramos ese Wrapped.',
 };

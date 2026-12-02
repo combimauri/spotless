@@ -25,7 +25,9 @@ import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
     <main [class.wide]="wide()">
       <ng-content />
     </main>
-    <footer class="foot">{{ 'home.privacy' | t }}</footer>
+    <footer class="foot">
+      {{ 'home.privacy' | t }} · <a routerLink="/privacidad">{{ 'privacy.title' | t }}</a>
+    </footer>
   `,
   styles: `
     :host {
@@ -85,6 +87,9 @@ import { ThermalBg, ThermalMode, ThermalPalette } from './thermal-bg';
     }
     main.wide {
       max-width: 1100px;
+    }
+    .foot a {
+      color: var(--ink-dim);
     }
     .foot {
       position: relative;

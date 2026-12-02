@@ -18,6 +18,6 @@ export class DemoPage {
   private readonly router = inject(Router);
 
   protected leave() {
-    this.router.navigate(['/start']);
+    this.router.navigate(['/']);
   }
 }

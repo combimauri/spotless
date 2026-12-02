@@ -345,6 +345,12 @@ export const es = {
           'Si borras las cookies de tu navegador, perdemos la relación entre tu dispositivo y tu Wrapped: bórralo antes desde el inicio si quieres que desaparezca.',
         ],
       },
+      {
+        t: 'Contacto',
+        items: [
+          'Para cualquier consulta sobre tus datos, o si necesitas borrar un Wrapped al que ya no tienes acceso, escríbenos a hi@combimauri.com con el link de tu Wrapped.',
+        ],
+      },
     ],
   },
   notFound: 'No encontramos ese Wrapped.',

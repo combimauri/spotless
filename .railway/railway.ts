@@ -20,6 +20,8 @@ export default defineRailway(() => {
     // Applies pending Prisma migrations before the new version receives traffic.
     preDeploy: 'npx prisma migrate deploy --config prisma.config.ts',
     healthcheck: '/api/health',
+    // Custom domain: created with `railway domain` (IaC can't register it), declared here to keep it.
+    domains: ['spotless.combinatoria.club'],
     healthcheckTimeout: 120,
     env: {
       NODE_ENV: 'production',

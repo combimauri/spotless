@@ -347,6 +347,12 @@ export const en: Dict = {
           "If you clear your browser cookies we lose the link between your device and your Wrapped, so delete it from the home page first if you want it gone.",
         ],
       },
+      {
+        t: 'Contact',
+        items: [
+          'For any question about your data, or to delete a Wrapped you no longer have access to, email us at hi@combimauri.com with your Wrapped link.',
+        ],
+      },
     ],
   },
   notFound: "We couldn't find that Wrapped.",

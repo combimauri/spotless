@@ -15,8 +15,20 @@ describe('buildSlides', () => {
     const kinds = slides.map((s) => s.kind);
     expect(kinds[0]).toBe('intro-logo');
     expect(kinds[kinds.length - 1]).toBe('summary');
-    expect(kinds).toEqual(expect.arrayContaining(['first-track', 'minutes', 'age-quiz', 'genres', 'crate', 'pack', 'twin', 'time-machine']));
+    expect(kinds).toEqual(expect.arrayContaining(['first-track', 'minutes', 'age-quiz', 'genres', 'song-countdown', 'crate', 'pack', 'twin', 'time-machine']));
     expect(new Set(slides.map((s) => s.id)).size).toBe(slides.length);
+  });
+
+  it('paces the story: transition slides move on alone, interactive ones advance themselves', () => {
+    const slides = buildSlides(demoWrapped(2026), t);
+    const byKind = (k: string) => slides.filter((s) => s.kind === k);
+    expect(byKind('text').length).toBeGreaterThan(0);
+    for (const s of byKind('text')) expect(s.autoMs).toBeGreaterThanOrEqual(3200);
+    for (const k of ['song-countdown', 'age-quiz', 'crate', 'pack', 'summary']) {
+      for (const s of byKind(k)) expect(s.selfAdvance).toBe(true);
+    }
+    expect(byKind('minutes')[0].autoMs).toBeUndefined();
+    expect(slides.findIndex((s) => s.kind === 'song-countdown')).toBeLessThan(slides.findIndex((s) => s.id === 'songs'));
   });
 
   it('adapts the copy for playlist (ranked) wraps', () => {

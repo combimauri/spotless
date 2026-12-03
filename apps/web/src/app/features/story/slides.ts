@@ -13,7 +13,7 @@ export type SlideKind =
   | 'age-reveal'
   | 'status'
   | 'genres'
-  | 'song-top'
+  | 'song-countdown'
   | 'list'
   | 'crate'
   | 'place'
@@ -45,6 +45,21 @@ export interface Slide {
   audio?: NowPlaying;
   /** Slide handles its own taps (quiz, pack, crate) — disable tap-to-advance inside it. */
   interactive?: boolean;
+  /** Slide decides when to move on (emits `next` itself): no "Next" button. */
+  selfAdvance?: boolean;
+  /** Transition slides: go to the next one on their own after this many ms. */
+  autoMs?: number;
+  /** Content slides: ms of intro animation before the Next / Share buttons show up. */
+  introMs?: number;
+}
+
+/** Default intro before the bottom buttons appear. */
+export const DEFAULT_INTRO_MS = 1500;
+
+/** Reading time for a transition slide: long enough to read it twice, never a wait. */
+export function readingMs(...texts: (string | undefined)[]): number {
+  const chars = texts.reduce((n, x) => n + (x?.length ?? 0), 0);
+  return Math.round(Math.min(6500, Math.max(3200, 2200 + chars * 45)));
 }
 
 export const ACCENT_VAR: Record<Accent, string> = {
@@ -65,6 +80,17 @@ export const TIER_STYLE: { accent: Accent; palette: ThermalPalette }[] = [
   { accent: 'amber', palette: 'lime' },
   { accent: 'lime', palette: 'lime' },
 ];
+
+/** Per-kind pacing: which slides move on alone, and how long each intro animation runs. */
+const TIMING: Partial<Record<SlideKind, Pick<Slide, 'autoMs' | 'introMs' | 'selfAdvance'>>> = {
+  'intro-hello': { autoMs: 2600 },
+  'intro-count': { introMs: 2600 },
+  minutes: { introMs: 2200 },
+  'age-quiz': { selfAdvance: true },
+  'age-reveal': { introMs: 1200 },
+  crate: { selfAdvance: true },
+  pack: { selfAdvance: true },
+};
 
 type T = (key: string, params?: Record<string, string | number | undefined>) => string;
 
@@ -133,10 +159,10 @@ export function buildSlides(d: WrappedData, t: T): Slide[] {
           : d.dataKind === 'ranked' && d.playlistTitle
             ? t('story.songs.teaserRanked', { playlist: d.playlistTitle, n: d.totals.tracks })
             : t('story.songs.teaserSub'),
-      sub: d.dataKind !== 'declared' ? t('story.songs.teaserSub') : undefined,
+      sub: d.dataKind !== 'declared' ? t('story.songs.teaserCountdown') : undefined,
       audio: bgSong,
     });
-    s.push({ id: 'song-top', kind: 'song-top', accent: 'coral', palette: 'coral', mode: 'edges', audio: bgSong });
+    s.push({ id: 'song-countdown', kind: 'song-countdown', accent: 'coral', palette: 'coral', mode: 'edges', interactive: true, selfAdvance: true });
     s.push({ id: 'songs', kind: 'list', list: 'tracks', accent: 'coral', palette: 'coral', mode: 'top', shareable: true, receipts: 'tracks', audio: bgSong });
   }
 
@@ -187,6 +213,7 @@ export function buildSlides(d: WrappedData, t: T): Slide[] {
     s.push({ id: 'tm', kind: 'time-machine', accent: 'lime', palette: 'prism', mode: 'edges', interactive: true, shareable: true, audio: bgSong });
   }
 
-  s.push({ id: 'summary', kind: 'summary', accent: 'lime', palette: 'lime', mode: 'edges', interactive: true, audio: bgSong });
-  return s;
+  s.push({ id: 'summary', kind: 'summary', accent: 'lime', palette: 'lime', mode: 'edges', interactive: true, selfAdvance: true, audio: bgSong });
+
+  return s.map((slide) => ({ ...slide, ...TIMING[slide.kind], ...(slide.kind === 'text' ? { autoMs: readingMs(slide.title, slide.sub) } : {}) }));
 }

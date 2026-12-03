@@ -17,7 +17,8 @@ import { CardVariant, ShareCard } from '../../share/share-card';
       <div class="viewport" data-interactive>
         <div #carousel class="carousel" (scroll)="onScroll($event)">
           @for (v of variants; track v; let i = $index) {
-            <div class="slot" [class.active]="i === active()" (click)="select(i)">
+            <!-- mouse shortcut; keyboard users get the arrow buttons below -->
+            <div class="slot" [class.active]="i === active()" tabindex="-1" (click)="select(i)" (keydown.enter)="select(i)">
               <sl-share-card #card [data]="data()" [variant]="v" [paused]="busy()" />
             </div>
           }

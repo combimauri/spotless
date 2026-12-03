@@ -101,27 +101,9 @@
     <sl-genres-slide [data]="d" />
   }
 
-  <!-- ------------------------------------------------------- #1 song -->
-  @case ('song-top') {
-    @if (d.topTracks[0]; as t) {
-      <div class="hero-slide">
-        <div class="hero-media">
-          <sl-artwork class="hero-full" [url]="t.artworkUrl" [seed]="t.key" [alt]="t.title" />
-          <div class="hero-fade"></div>
-        </div>
-        <div class="hero-copy">
-          <p class="display label rise-in">{{ 'story.songs.topLabel' | t }}</p>
-          <h2 class="display headline rise-in" style="animation-delay: 0.15s" slFitText>{{ t.title }}</h2>
-          <p class="body strong rise-in" style="animation-delay: 0.3s">{{ t.artist }}</p>
-          @if (d.dataKind === 'measured') {
-            <p class="body small rise-in" style="animation-delay: 0.5s">
-              {{ 'story.songs.playedTimes' | t: { n: t.plays } }} ·
-              {{ 'story.songs.firstHeard' | t: { date: i18n.date(t.firstPlayedAt) } }}
-            </p>
-          }
-        </div>
-      </div>
-    }
+  <!-- ------------------------------------------------ songs countdown -->
+  @case ('song-countdown') {
+    <sl-song-countdown [data]="d" (done)="next.emit()" />
   }
 
   <!-- ------------------------------------------------------ #1 artist -->

@@ -15,11 +15,12 @@ import { TimeMachineSlide } from './slides/time-machine-slide';
 import { SummarySlide } from './slides/summary-slide';
 import { StatusArt } from './slides/status-art';
 import { PlaceSlide } from './slides/place-slide';
+import { SongCountdown } from './slides/song-countdown';
 
 @Component({
   selector: 'sl-slide-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt, PlaceSlide],
+  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt, PlaceSlide, SongCountdown],
   templateUrl: './slide-view.html',
   styleUrl: './slide-view.scss',
 })

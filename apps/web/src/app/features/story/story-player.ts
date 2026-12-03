@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -16,7 +17,7 @@ import { AudioPlayer } from '../../core/audio-player';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
 import { Logo } from '../../ui/logo';
 import { ThermalBg } from '../../ui/thermal-bg';
-import { ACCENT_VAR, ListKind, buildSlides } from './slides';
+import { ACCENT_VAR, DEFAULT_INTRO_MS, ListKind, buildSlides } from './slides';
 import { SlideView } from './slide-view';
 import { ReceiptsSheet } from './receipts-sheet';
 import { captureElement, copyLink, shareOrDownload } from '../share/capture';
@@ -40,6 +41,8 @@ import { Toasts } from '../../ui/toast';
       [attr.aria-label]="'common.brand' | t"
       (pointerdown)="onPointerDown($event)"
       (pointerup)="onPointerUp($event)"
+      (pointercancel)="held.set(false)"
+      (pointerleave)="held.set(false)"
     >
       <sl-thermal-bg [palette]="slide().palette" [mode]="slide().mode" [seed]="index()" [capturable]="true" />
 
@@ -100,15 +103,31 @@ import { Toasts } from '../../ui/toast';
       </header>
 
       <footer class="bottombar" data-chrome>
-        @if (slide().shareable) {
-          <button class="pill share" type="button" (click)="shareStory()" [disabled]="sharing()" animate.enter="rise-in">
-            {{ (sharing() ? 'story.sharing' : 'story.share') | t }}
-          </button>
+        <!-- while the slide animates in (or counts down to the next one): a thin timer line -->
+        @for (id of timerKey(); track id) {
+          @if (!introDone()) {
+            <div class="timer" [class.paused]="paused()" [style.--dur]="timerMs() + 'ms'" aria-hidden="true"><i></i></div>
+          }
         }
-        @if (slide().receipts && data().dataKind === 'measured') {
-          <button class="receipt-badge" type="button" (click)="receipts.set(slide().receipts!)" animate.enter="pop-in">
-            <span>{{ 'story.receipts' | t }}</span>
-          </button>
+        @if (introDone()) {
+          @if (showNext()) {
+            <button class="next-btn" type="button" (click)="next()" animate.enter="rise-in">
+              <span class="next-label">{{ 'common.next' | t }}</span>
+              <span class="next-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+              </span>
+            </button>
+          }
+          @if (slide().shareable) {
+            <button class="pill share" type="button" (click)="shareStory()" [disabled]="sharing()" animate.enter="rise-in">
+              {{ (sharing() ? 'story.sharing' : 'story.share') | t }}
+            </button>
+          }
+          @if (slide().receipts && data().dataKind === 'measured') {
+            <button class="receipt-badge" type="button" (click)="receipts.set(slide().receipts!)" animate.enter="pop-in">
+              <span>{{ 'story.receipts' | t }}</span>
+            </button>
+          }
         }
       </footer>
 
@@ -163,7 +182,38 @@ export class StoryPlayer {
 
   private downAt: { x: number; y: number; t: number } | null = null;
 
+  /* ---- pacing: intro timer → Next button, or auto-advance on transition slides */
+  /** False while the slide's intro runs; then the Next / Share buttons show up. */
+  protected readonly introDone = signal(false);
+  /** Finger / mouse held down on the story: pause the timer (like holding a story). */
+  protected readonly held = signal(false);
+  protected readonly paused = computed(() => this.held() || this.exitOpen() || !!this.receipts());
+  protected readonly timerMs = computed(() => this.slide().autoMs ?? this.slide().introMs ?? DEFAULT_INTRO_MS);
+  /** Restarts the timer line's CSS animation on every slide change. */
+  protected readonly timerKey = computed(() => [this.index()]);
+  protected readonly showNext = computed(() => !this.slide().selfAdvance && this.index() < this.slides().length - 1);
+  private timer?: ReturnType<typeof setTimeout>;
+  private remaining = 0;
+  private startedAt = 0;
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // new slide → restart the intro timer
+    effect(() => {
+      this.index();
+      const ms = this.timerMs();
+      untracked(() => {
+        this.stopTimer();
+        this.introDone.set(false);
+        this.remaining = ms;
+        if (!this.paused()) this.runTimer();
+      });
+    });
+    // hold / dialogs pause it
+    effect(() => {
+      const paused = this.paused();
+      untracked(() => (paused ? this.stopTimer() : this.runTimer()));
+    });
     effect(() => {
       const start = this.startAt();
       untracked(() => this.index.set(Math.max(0, Math.min(start, this.slides().length - 1))));
@@ -240,11 +290,30 @@ export class StoryPlayer {
     }
   }
 
+  private runTimer() {
+    if (this.timer || this.introDone()) return;
+    this.startedAt = performance.now();
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      if (this.slide().autoMs) this.next();
+      else this.introDone.set(true);
+    }, Math.max(0, this.remaining));
+  }
+
+  private stopTimer() {
+    if (!this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.remaining -= performance.now() - this.startedAt;
+  }
+
   protected onPointerDown(e: PointerEvent) {
     this.downAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (!(e.target as HTMLElement).closest('button, a, input, [data-chrome]')) this.held.set(true);
   }
 
   protected onPointerUp(e: PointerEvent) {
+    this.held.set(false);
     // pointerup is a user gesture: unlock audio before any control's click handler plays a song
     this.audio.unlock();
     const start = this.downAt;

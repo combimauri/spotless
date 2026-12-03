@@ -202,7 +202,7 @@
         </div>
         <p class="display label rise-in">{{ 'story.twin.title' | t }}</p>
         <h2 class="display headline-sm rise-in" style="animation-delay: 0.15s">
-          {{ twin.country ? ('story.twin.from' | t: { country: twin.country }) : ('story.twin.somewhere' | t) }}
+          {{ twinCountry() ? ('story.twin.from' | t: { country: twinCountry() }) : ('story.twin.somewhere' | t) }}
         </h2>
         <p class="chip rise-in" style="animation-delay: 0.3s">{{ 'story.twin.similar' | t: { p: (twin.similarity * 100).toFixed(0) } }}</p>
         <div class="twin-box rise-in" style="animation-delay: 0.45s">

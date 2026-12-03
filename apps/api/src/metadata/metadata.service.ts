@@ -273,7 +273,8 @@ export class MetadataService {
     return result;
   }
 
-  private albumInfo(id: number): Promise<DeezerAlbumInfo | null> {
+  /** Release year + genres of a Deezer album (cached in Postgres for months). */
+  albumInfo(id: number): Promise<DeezerAlbumInfo | null> {
     const existing = this.albumJobs.get(id);
     if (existing) return existing;
     const job = (async () => {

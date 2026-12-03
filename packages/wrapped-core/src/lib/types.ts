@@ -244,8 +244,10 @@ export interface TimeMachineYear {
 }
 
 export interface AudioTwin {
-  /** Public, anonymous descriptors only. */
+  /** Public, anonymous descriptors only. Legacy: free text or ISO code. */
   country?: string;
+  /** ISO 3166-1 alpha-2 of the country whose listening matches yours (Deezer Charts). */
+  countryCode?: string;
   sharedArtists: string[];
   sharedGenre?: string;
   similarity: number; // 0-1

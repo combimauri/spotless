@@ -68,6 +68,19 @@ export class SlideView {
     return this.i18n.t('story.place.because', { d });
   });
 
+  /** Twin's country in the visitor's language (ISO code → "Chile" / "Reino Unido"). */
+  protected readonly twinCountry = computed(() => {
+    const twin = this.data().audioTwin;
+    const code = twin?.countryCode ?? twin?.country;
+    if (!code) return '';
+    if (!/^[A-Z]{2}$/i.test(code)) return code;
+    try {
+      return new Intl.DisplayNames([this.i18n.locale()], { type: 'region' }).of(code.toUpperCase()) ?? code;
+    } catch {
+      return code;
+    }
+  });
+
   protected readonly listItems = computed(() => {
     const d = this.data();
     switch (this.slide().list) {

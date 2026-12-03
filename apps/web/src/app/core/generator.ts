@@ -154,7 +154,7 @@ export class Generator {
   private async finish(data: WrappedData) {
     this.state.update((s) => ({ ...s, step: 'saving' }));
     try {
-      const saved = await this.api.saveWrap(data);
+      const saved = await this.api.saveWrap(data, true, browserCountry());
       this.session.set({ data: saved.data, slug: saved.slug, deleteToken: saved.deleteToken });
       // the device's previous Wrapped (same year) was replaced on the server
       await this.mine.refresh();
@@ -200,4 +200,14 @@ export class Generator {
       worker.postMessage(msg);
     });
   }
+}
+
+/** Region of the browser locale ("es-BO" → "BO"); undefined when the locale has none. */
+export function browserCountry(): string | undefined {
+  const langs = globalThis.navigator?.languages?.length ? navigator.languages : [globalThis.navigator?.language ?? ''];
+  for (const l of langs) {
+    const region = l.split('-')[1];
+    if (region && /^[A-Za-z]{2}$/.test(region)) return region.toUpperCase();
+  }
+  return undefined;
 }

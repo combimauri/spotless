@@ -3,13 +3,12 @@ import type { WrappedData } from '@spotless/wrapped-core';
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { ArtistVector, artistVectorFrom, buildAudioTwin, pickTwin, topPercentFrom } from './twin';
+import { CountryChartsService } from '../twin/country-charts.service';
+import { artistVectorFrom, topPercentFrom } from './twin';
 import { stripServerFields } from './wrap-validation';
 
 const SLUG_ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const SLUG_RE = /^[A-Za-z0-9]{6,16}$/;
-const MAX_TWIN_CANDIDATES = 5_000;
-
 export function newSlug(length = 10): string {
   let slug = '';
   for (let i = 0; i < length; i++) slug += SLUG_ALPHABET[randomInt(SLUG_ALPHABET.length)];
@@ -46,7 +45,10 @@ export interface DeviceWrapSummary {
 export class WrapsService {
   private readonly logger = new Logger(WrapsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly charts: CountryChartsService,
+  ) {}
 
   async create(
     input: { data: WrappedData; twinOptIn?: boolean; country?: string },
@@ -98,7 +100,8 @@ export class WrapsService {
     if (topPercent !== undefined) final.topPercent = topPercent;
 
     try {
-      const audioTwin = await this.findTwin(wrap.id, data, artistVector, deviceIdHash);
+      // Sound twin: the country whose official chart is closest to this Wrapped.
+      const audioTwin = await this.charts.twinFor(data, input.country);
       if (audioTwin) final.audioTwin = audioTwin;
     } catch (err) {
       this.logger.warn(`Audio twin lookup failed: ${(err as Error).message}`);
@@ -141,30 +144,6 @@ export class WrapsService {
     });
   }
 
-  private async findTwin(wrapId: string, data: WrappedData, vector: ArtistVector, deviceIdHash: string | null) {
-    if (!Object.keys(vector).length) return undefined;
-    const rows = await this.prisma.wrap.findMany({
-      where: {
-        year: data.year,
-        dataKind: { in: ['measured', 'ranked'] },
-        twinOptIn: true,
-        id: { not: wrapId },
-        // never pair a device with itself
-        ...(deviceIdHash ? { OR: [{ deviceIdHash: null }, { deviceIdHash: { not: deviceIdHash } }] } : {}),
-      },
-      select: { id: true, artistVector: true, country: true },
-      orderBy: { createdAt: 'desc' },
-      take: MAX_TWIN_CANDIDATES,
-    });
-    const best = pickTwin(
-      vector,
-      rows.map((r) => ({ id: r.id, country: r.country, artistVector: (r.artistVector ?? {}) as ArtistVector })),
-    );
-    if (!best) return undefined;
-    const twin = await this.prisma.wrap.findUnique({ where: { id: best.candidate.id }, select: { data: true } });
-    if (!twin) return undefined;
-    return buildAudioTwin(data, twin.data as unknown as WrappedData, best.similarity, best.candidate.country);
-  }
 
   async get(slug: string): Promise<{ slug: string; data: WrappedData; createdAt: Date }> {
     if (!SLUG_RE.test(slug)) throw new NotFoundException({ error: 'wrap_not_found' });

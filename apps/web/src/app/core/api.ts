@@ -97,8 +97,11 @@ export class Api {
     return res.results;
   }
 
-  saveWrap(data: WrappedData, twinOptIn = true): Promise<SavedWrap> {
-    return firstValueFrom(this.http.post<SavedWrap>('/api/wraps', { data, twinOptIn }, { withCredentials: true }));
+  /** `country` (ISO alpha-2, from the browser locale) lets the API pick a twin in another country. */
+  saveWrap(data: WrappedData, twinOptIn = true, country?: string): Promise<SavedWrap> {
+    return firstValueFrom(
+      this.http.post<SavedWrap>('/api/wraps', { data, twinOptIn, ...(country ? { country } : {}) }, { withCredentials: true }),
+    );
   }
 
   getWrap(slug: string): Promise<{ slug: string; data: WrappedData; createdAt: string }> {

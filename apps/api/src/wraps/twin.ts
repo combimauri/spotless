@@ -1,8 +1,7 @@
-import type { AudioTwin, WrappedData } from '@spotless/wrapped-core';
+import type { WrappedData } from '@spotless/wrapped-core';
 
 export type ArtistVector = Record<string, number>;
 
-export const TWIN_THRESHOLD = 0.15;
 export const MIN_WRAPS_FOR_PERCENT = 20;
 
 /** Top artist keys -> weight (share of plays when known, else 1/rank). */
@@ -30,63 +29,9 @@ export function cosineSimilarity(a: ArtistVector, b: ArtistVector): number {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-export interface TwinCandidate {
-  id: string;
-  artistVector: ArtistVector;
-}
 
 /** Most similar candidate above the threshold (ties: first one wins). */
-export function pickTwin<T extends TwinCandidate>(
-  mine: ArtistVector,
-  candidates: T[],
-  threshold = TWIN_THRESHOLD,
-): { candidate: T; similarity: number } | null {
-  let best: { candidate: T; similarity: number } | null = null;
-  for (const candidate of candidates) {
-    const sim = cosineSimilarity(mine, candidate.artistVector ?? {});
-    if (sim >= threshold && (!best || sim > best.similarity)) best = { candidate, similarity: sim };
-  }
-  return best;
-}
 
-/** Anonymous twin descriptor: never includes the twin's slug, name or user. */
-export function buildAudioTwin(
-  mine: Pick<WrappedData, 'topArtists' | 'topGenres' | 'topTracks'>,
-  twin: Pick<WrappedData, 'topArtists' | 'topGenres' | 'topTracks'>,
-  similarity: number,
-  twinCountry?: string | null,
-): AudioTwin {
-  const twinArtistKeys = new Set((twin.topArtists ?? []).map((a) => a.key));
-  const sharedArtists = [...(mine.topArtists ?? [])]
-    .sort((a, b) => a.rank - b.rank)
-    .filter((a) => twinArtistKeys.has(a.key))
-    .slice(0, 3)
-    .map((a) => a.name);
-
-  const twinGenres = new Set((twin.topGenres ?? []).map((g) => g.name.toLowerCase()));
-  const sharedGenre = [...(mine.topGenres ?? [])]
-    .sort((a, b) => a.rank - b.rank)
-    .find((g) => twinGenres.has(g.name.toLowerCase()))?.name;
-
-  const myTrackKeys = new Set((mine.topTracks ?? []).map((t) => t.key));
-  const myTrackNames = new Set((mine.topTracks ?? []).map((t) => `${t.artist}::${t.title}`.toLowerCase()));
-  const pick = [...(twin.topTracks ?? [])]
-    .sort((a, b) => a.rank - b.rank)
-    .find((t) => !myTrackKeys.has(t.key) && !myTrackNames.has(`${t.artist}::${t.title}`.toLowerCase()));
-
-  const result: AudioTwin = {
-    sharedArtists,
-    similarity: Math.round(Math.min(1, Math.max(0, similarity)) * 100) / 100,
-  };
-  if (twinCountry) result.country = twinCountry;
-  if (sharedGenre) result.sharedGenre = sharedGenre;
-  if (pick) {
-    result.suggestion = { title: pick.title, artist: pick.artist };
-    if (pick.artworkUrl) result.suggestion.artworkUrl = pick.artworkUrl;
-    if (pick.previewUrl) result.suggestion.previewUrl = pick.previewUrl;
-  }
-  return result;
-}
 
 /**
  * "Top X%": X = share of measured wraps with at least as many minutes as this one.

@@ -1,5 +1,5 @@
-import type { RankedArtist, RankedGenre, RankedTrack } from '@spotless/wrapped-core';
-import { artistVectorFrom, buildAudioTwin, cosineSimilarity, pickTwin, topPercentFrom } from './twin';
+import type { RankedArtist } from '@spotless/wrapped-core';
+import { artistVectorFrom, cosineSimilarity, topPercentFrom } from './twin';
 
 const artist = (rank: number, key: string, share = 0): RankedArtist => ({
   rank,
@@ -12,18 +12,6 @@ const artist = (rank: number, key: string, share = 0): RankedArtist => ({
   peakMonth: 0,
   share,
 });
-const track = (rank: number, key: string, title: string, artistName: string): RankedTrack => ({
-  rank,
-  key,
-  title,
-  artist: artistName,
-  plays: 1,
-  minutes: 1,
-  months: new Array(12).fill(0),
-  peakMonth: 0,
-  firstPlayedAt: 0,
-});
-const genre = (rank: number, name: string): RankedGenre => ({ rank, name, share: 0.1 });
 
 describe('cosineSimilarity', () => {
   it('is 1 for identical vectors and 0 for disjoint ones', () => {
@@ -44,58 +32,7 @@ describe('artistVectorFrom', () => {
   });
 });
 
-describe('pickTwin', () => {
-  const mine = { a: 0.5, b: 0.3, c: 0.2 };
 
-  it('picks the most similar candidate above the threshold', () => {
-    const best = pickTwin(mine, [
-      { id: 'x', artistVector: { a: 0.1, z: 0.9 } },
-      { id: 'y', artistVector: { a: 0.4, b: 0.4 } },
-      { id: 'w', artistVector: { q: 1 } },
-    ]);
-    expect(best?.candidate.id).toBe('y');
-    expect(best?.similarity).toBeGreaterThan(0.8);
-  });
-
-  it('returns null when nobody passes the threshold', () => {
-    expect(pickTwin(mine, [{ id: 'x', artistVector: { c: 0.01, z: 1 } }], 0.15)).toBeNull();
-    expect(pickTwin(mine, [])).toBeNull();
-  });
-});
-
-describe('buildAudioTwin', () => {
-  const me = {
-    topArtists: [artist(1, 'a'), artist(2, 'b'), artist(3, 'c'), artist(4, 'd'), artist(5, 'e')],
-    topGenres: [genre(1, 'Reggaeton'), genre(2, 'Indie Pop')],
-    topTracks: [track(1, 'a::one', 'One', 'A')],
-  };
-  const twin = {
-    topArtists: [artist(1, 'e'), artist(2, 'd'), artist(3, 'b'), artist(4, 'a'), artist(5, 'zz')],
-    topGenres: [genre(1, 'indie pop'), genre(2, 'reggaeton')],
-    topTracks: [track(1, 'a::one', 'One', 'A'), track(2, 'zz::two', 'Two', 'ZZ')],
-  };
-
-  it('exposes only anonymous descriptors', () => {
-    const result = buildAudioTwin(me, twin, 0.4567, 'BO');
-    expect(result).toEqual({
-      country: 'BO',
-      similarity: 0.46,
-      sharedArtists: ['A', 'B', 'D'],
-      sharedGenre: 'Reggaeton',
-      suggestion: { title: 'Two', artist: 'ZZ' },
-    });
-    expect(Object.keys(result)).not.toContain('slug');
-    expect(Object.keys(result)).not.toContain('displayName');
-  });
-
-  it('omits suggestion and genre when nothing qualifies', () => {
-    const result = buildAudioTwin(me, { topArtists: [artist(1, 'a')], topGenres: [], topTracks: [track(1, 'a::one', 'One', 'A')] }, 0.2);
-    expect(result.suggestion).toBeUndefined();
-    expect(result.sharedGenre).toBeUndefined();
-    expect(result.country).toBeUndefined();
-    expect(result.sharedArtists).toEqual(['A']);
-  });
-});
 
 describe('topPercentFrom', () => {
   it('is undefined below 20 wraps', () => {

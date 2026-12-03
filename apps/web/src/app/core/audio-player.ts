@@ -18,6 +18,8 @@ export class AudioPlayer {
 
   private el: HTMLAudioElement | null = null;
   private unlocked = false;
+  /** Paused because the page went out of view: play again when it comes back. */
+  private suspended = false;
   private fadeTimer = 0;
   private readonly volume = 0.85;
 
@@ -54,6 +56,7 @@ export class AudioPlayer {
       return;
     }
     if (this.current()?.url === track.url && this.playing()) return;
+    this.suspended = false;
     const a = this.ensure();
     this.fadeTo(0, 250, () => {
       a.src = track.url;
@@ -71,12 +74,41 @@ export class AudioPlayer {
   }
 
   stop() {
+    this.suspended = false;
     if (!this.el) return;
     this.fadeTo(0, 300, () => {
       this.el?.pause();
       this.playing.set(false);
       this.current.set(null);
     });
+  }
+
+  /**
+   * Pause right away, keeping the current song (page hidden, app in the background).
+   * No fade: hidden pages don't run animation frames, so a fade would never finish.
+   */
+  suspend() {
+    const a = this.el;
+    if (!a) return;
+    cancelAnimationFrame(this.fadeTimer);
+    if (!a.paused || this.playing()) this.suspended = true;
+    a.pause();
+    a.volume = 0;
+    this.playing.set(false);
+  }
+
+  /** Pick up where `suspend()` left off. */
+  resume() {
+    const a = this.el;
+    if (!this.suspended || !a || !this.current() || !this.unlocked) return;
+    this.suspended = false;
+    a.muted = this.muted();
+    a.play()
+      .then(() => {
+        this.playing.set(true);
+        this.fadeTo(this.volume, 500);
+      })
+      .catch(() => this.playing.set(false));
   }
 
   private ensure(): HTMLAudioElement {

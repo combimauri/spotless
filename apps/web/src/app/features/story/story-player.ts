@@ -192,7 +192,9 @@ export class StoryPlayer {
   protected readonly introDone = signal(false);
   /** Finger / mouse held down on the story: pause the timer (like holding a story). */
   protected readonly held = signal(false);
-  protected readonly paused = computed(() => this.held() || this.exitOpen() || !!this.receipts() || !!this.shareImage());
+  /** The page is out of view (other tab, app in the background, screen off). */
+  private readonly hidden = signal(typeof document !== 'undefined' && document.visibilityState === 'hidden');
+  protected readonly paused = computed(() => this.held() || this.hidden() || this.exitOpen() || !!this.receipts() || !!this.shareImage());
   protected readonly timerMs = computed(() => this.slide().autoMs ?? this.slide().introMs ?? DEFAULT_INTRO_MS);
   /** Restarts the timer line's CSS animation on every slide change. */
   protected readonly timerKey = computed(() => [this.index()]);
@@ -202,7 +204,25 @@ export class StoryPlayer {
   private startedAt = 0;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // music only while the Wrapped is on screen: pause when the page is hidden, resume when it's back
+    const onVisibility = () => {
+      const hidden = document.visibilityState === 'hidden';
+      this.hidden.set(hidden);
+      if (hidden) this.audio.suspend();
+      else this.audio.resume();
+    };
+    const onPageHide = () => this.audio.suspend();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onVisibility);
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onVisibility);
+      // leaving the Wrapped (browser back, another route): silence
+      this.audio.stop();
+    });
     // new slide → restart the intro timer
     effect(() => {
       this.index();

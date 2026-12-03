@@ -59,15 +59,15 @@
   <!-- ------------------------------------------------------------ minutes -->
   @case ('minutes') {
     <div class="center-stack">
-      <p class="display tier fade-in">{{ tierWord() }}</p>
-      <p class="num minutes-num" [slCountUp]="d.minutesListened"></p>
+      <sl-minutes-count [minutes]="d.minutesListened" />
       <p class="display unit rise-in" style="animation-delay: 0.2s">{{ 'story.minutes.unit' | t }}</p>
+      <!-- the closing line lands once the count has settled -->
       @if (d.topPercent && d.dataKind === 'measured') {
-        <p class="body small rise-in" style="animation-delay: 1.6s">{{ 'story.minutes.top' | t: { p: d.topPercent } }}</p>
+        <p class="body small rise-in" [style.animation-delay]="minutesDoneMs() + 'ms'">{{ 'story.minutes.top' | t: { p: d.topPercent } }}</p>
       } @else if (d.totals.activeDays) {
-        <p class="body small rise-in" style="animation-delay: 1.6s">{{ 'story.minutes.days' | t: { n: d.totals.activeDays } }}</p>
+        <p class="body small rise-in" [style.animation-delay]="minutesDoneMs() + 'ms'">{{ 'story.minutes.days' | t: { n: d.totals.activeDays } }}</p>
       } @else if (d.dataKind !== 'measured') {
-        <p class="body small rise-in" style="animation-delay: 1.6s">{{ 'story.minutes.estimated' | t }}</p>
+        <p class="body small rise-in" [style.animation-delay]="minutesDoneMs() + 'ms'">{{ 'story.minutes.estimated' | t }}</p>
       }
     </div>
   }
@@ -166,6 +166,9 @@
   <!-- ----------------------------------------------------------- artists -->
   @case ('pack') {
     <sl-pack-slide [data]="d" (done)="next.emit()" />
+  }
+  @case ('artist-binder') {
+    <sl-artist-binder [data]="d" />
   }
 
   <!-- -------------------------------------------------------------- twin -->

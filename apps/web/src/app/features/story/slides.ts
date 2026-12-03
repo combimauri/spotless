@@ -1,6 +1,7 @@
 import type { WrappedData } from '@spotless/wrapped-core';
 import type { ThermalMode, ThermalPalette } from '../../ui/thermal-bg';
 import type { NowPlaying } from '../../core/audio-player';
+import { minutesCountMs } from './slides/minutes-count';
 
 export type SlideKind =
   | 'intro-logo'
@@ -19,6 +20,7 @@ export type SlideKind =
   | 'place'
   | 'pack'
   | 'artist-top'
+  | 'artist-binder'
   | 'twin'
   | 'time-machine'
   | 'summary';
@@ -85,7 +87,6 @@ export const TIER_STYLE: { accent: Accent; palette: ThermalPalette }[] = [
 const TIMING: Partial<Record<SlideKind, Pick<Slide, 'autoMs' | 'introMs' | 'selfAdvance'>>> = {
   'intro-hello': { autoMs: 2600 },
   'intro-count': { introMs: 2600 },
-  minutes: { introMs: 2200 },
   'age-quiz': { selfAdvance: true },
   'age-reveal': { introMs: 1200 },
   crate: { selfAdvance: true },
@@ -120,7 +121,7 @@ export function buildSlides(d: WrappedData, t: T): Slide[] {
   // Minutes
   const tier = TIER_STYLE[d.minutesTier];
   s.push({ id: 'minutes-teaser', kind: 'text', accent: 'lime', palette: 'lime', mode: 'edges', title: t('story.minutes.teaser'), sub: t('story.minutes.teaserSub'), audio: bgSong });
-  s.push({ id: 'minutes', kind: 'minutes', accent: tier.accent, palette: tier.palette, mode: 'edges', shareable: true, audio: bgSong });
+  s.push({ id: 'minutes', kind: 'minutes', accent: tier.accent, palette: tier.palette, mode: 'edges', shareable: true, introMs: minutesCountMs(d.minutesListened) + 600, audio: bgSong });
 
   // Listening age
   if (d.listeningAge) {
@@ -197,7 +198,7 @@ export function buildSlides(d: WrappedData, t: T): Slide[] {
     });
     s.push({ id: 'pack', kind: 'pack', accent: 'lavender', palette: 'violet', mode: 'edges', interactive: true, shareable: true, audio: aud });
     s.push({ id: 'artist-top', kind: 'artist-top', accent: 'lavender', palette: 'lavender', mode: 'edges', shareable: true, audio: aud });
-    s.push({ id: 'artists', kind: 'list', list: 'artists', accent: 'lavender', palette: 'lavender', mode: 'top', shareable: true, receipts: 'artists', audio: aud });
+    s.push({ id: 'artists', kind: 'artist-binder', accent: 'lavender', palette: 'lavender', mode: 'top', interactive: true, shareable: true, receipts: 'artists', audio: aud });
   }
 
   // Audio twin

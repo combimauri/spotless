@@ -4,6 +4,7 @@ import { AudioPlayer } from '../../../core/audio-player';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { Artwork } from '../../../ui/artwork';
 import { FitText } from '../../../ui/fit-text';
+import { activeMonths, distinctFacts, hasPeakMonth } from './facts';
 
 /** Grid slots (col, row) on a 4×4 board, shuffled so the top 5 don't cluster in one corner. */
 const SLOTS: [number, number][] = [
@@ -31,7 +32,7 @@ type FactKind = 'peak' | 'early' | 'late' | 'months' | 'minutes' | 'plays';
         @for (t of board(); track t.key; let i = $index) {
           <span
             class="tile"
-            [class.pick]="t.key === current()?.key"
+            [class.pick]="t.key === currentKey()"
             [style.--x]="slot(i)[0]"
             [style.--y]="slot(i)[1]"
             [style.animation-delay]="i * 0.03 + 's'"
@@ -209,7 +210,8 @@ export class SongCountdown implements OnDestroy {
   protected readonly board = computed(() => this.data().topTracks.slice(0, SLOTS.length));
   protected readonly pos = signal(0);
   protected readonly phase = signal<'board' | 'card'>('board');
-  protected readonly current = computed(() => this.order()[this.pos()]);
+  protected readonly current = computed<RankedTrack | undefined>(() => this.order()[this.pos()]);
+  protected readonly currentKey = computed(() => this.current()?.key);
 
   /** Where the current song's tile sits relative to the board centre, in board steps. */
   protected readonly from = computed(() => {
@@ -224,11 +226,7 @@ export class SongCountdown implements OnDestroy {
     const d = this.data();
     const out = new Map<string, string>();
     if (d.dataKind !== 'measured') return out;
-    const used = new Set<FactKind>();
-    for (const t of this.order()) {
-      const kinds = this.factKinds(t, d.year);
-      const kind = kinds.find((k) => !used.has(k)) ?? 'plays';
-      used.add(kind);
+    for (const [t, kind] of distinctFacts(this.data().topTracks.slice(0, 5), (x) => this.factKinds(x, d.year))) {
       out.set(t.key, this.factText(kind, t, d.year));
     }
     return out;
@@ -285,14 +283,13 @@ export class SongCountdown implements OnDestroy {
 
   private factKinds(t: RankedTrack, year: number): FactKind[] {
     const kinds: FactKind[] = [];
-    const peakPlays = t.months[t.peakMonth] ?? 0;
-    if (t.plays >= 6 && peakPlays / t.plays >= 0.35) kinds.push('peak');
+    if (hasPeakMonth(t.months, t.peakMonth, t.plays)) kinds.push('peak');
     if (t.firstPlayedAt) {
       const day = (t.firstPlayedAt - Date.UTC(year, 0, 1)) / 86_400_000;
       if (day >= 0 && day < 45) kinds.push('early');
       else if (day >= 240) kinds.push('late');
     }
-    if (t.months.filter((m) => m > 0).length >= 8) kinds.push('months');
+    if (activeMonths(t.months) >= 8) kinds.push('months');
     if (t.minutes >= 30) kinds.push('minutes');
     kinds.push('plays');
     return kinds;
@@ -308,7 +305,7 @@ export class SongCountdown implements OnDestroy {
       case 'late':
         return this.i18n.t('story.songs.facts.late', { date: this.i18n.date(t.firstPlayedAt) });
       case 'months':
-        return this.i18n.t('story.songs.facts.months', { n: t.months.filter((m) => m > 0).length });
+        return this.i18n.t('story.songs.facts.months', { n: activeMonths(t.months) });
       case 'minutes':
         return this.i18n.t('story.songs.facts.minutes', { n: t.minutes, plays: t.plays });
       default:

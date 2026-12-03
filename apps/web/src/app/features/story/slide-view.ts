@@ -16,11 +16,13 @@ import { SummarySlide } from './slides/summary-slide';
 import { StatusArt } from './slides/status-art';
 import { PlaceSlide } from './slides/place-slide';
 import { SongCountdown } from './slides/song-countdown';
+import { MinutesCount, minutesCountMs } from './slides/minutes-count';
+import { ArtistBinder } from './slides/artist-binder';
 
 @Component({
   selector: 'sl-slide-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt, PlaceSlide, SongCountdown],
+  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt, PlaceSlide, SongCountdown, MinutesCount, ArtistBinder],
   templateUrl: './slide-view.html',
   styleUrl: './slide-view.scss',
 })
@@ -35,7 +37,7 @@ export class SlideView {
 
   protected readonly i18n = inject(I18n);
 
-  protected readonly tierWord = computed(() => this.i18n.raw<string[]>('story.minutes.tiers')[this.data().minutesTier]);
+  protected readonly minutesDoneMs = computed(() => minutesCountMs(this.data().minutesListened));
 
   protected readonly firstWhen = computed(() => {
     const f = this.data().firstTrack;

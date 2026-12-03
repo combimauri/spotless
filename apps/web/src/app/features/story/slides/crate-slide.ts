@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import type { WrappedData } from '@spotless/wrapped-core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import type { RankedAlbum, WrappedData } from '@spotless/wrapped-core';
+import { AudioPlayer } from '../../../core/audio-player';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { Artwork } from '../../../ui/artwork';
 import { FitText } from '../../../ui/fit-text';
+import { activeMonths, distinctFacts, hasPeakMonth } from './facts';
 
-/** Album "crate": a tilted stack of covers you flick through, from #5 up to #1. */
+type AlbumFact = 'peakDay' | 'peak' | 'months' | 'songs' | 'minutes' | 'plays';
+
+/**
+ * Album "crate": a tilted stack of covers you flick through, from #5 up to #1.
+ * Each album brings one fact (never the same kind twice) and, when we have one,
+ * a preview of its most played song.
+ */
 @Component({
   selector: 'sl-crate-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,13 +37,18 @@ import { FitText } from '../../../ui/fit-text';
           <p class="display label rise-in">{{ 'story.albums.top' | t: { rank: al.rank } }}</p>
           <h2 class="display title rise-in" style="animation-delay: 0.1s" slFitText>{{ al.title }}</h2>
           <p class="sub rise-in" style="animation-delay: 0.2s">{{ al.artist }}</p>
-          @if (data().dataKind === 'measured') {
-            <p class="sub dim rise-in" style="animation-delay: 0.3s">{{ 'story.albums.minutes' | t: { n: al.minutes } }}</p>
+          @if (fact(); as f) {
+            <p class="sub dim rise-in" style="animation-delay: 0.3s">{{ f }}</p>
           }
         </div>
       }
       @if (pos() < order().length - 1) {
-        <p class="swipe fade-in">← {{ 'story.albums.swipe' | t }}</p>
+        <p class="swipe fade-in">
+          <span class="touch">← {{ 'story.albums.swipe' | t }}</span>
+          <span class="mouse">{{ 'story.albums.click' | t }}</span>
+        </p>
+      } @else {
+        <p class="swipe fade-in">{{ 'story.albums.end' | t }}</p>
       }
     </div>
   `,
@@ -107,6 +120,17 @@ import { FitText } from '../../../ui/fit-text';
       font-weight: 600;
       color: var(--ink-dim);
     }
+    .mouse {
+      display: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .touch {
+        display: none;
+      }
+      .mouse {
+        display: inline;
+      }
+    }
   `,
 })
 export class CrateSlide {
@@ -119,6 +143,64 @@ export class CrateSlide {
   protected readonly order = computed(() => this.data().topAlbums.slice(0, 5).reverse());
   protected readonly pos = signal(0);
   protected readonly current = computed(() => this.order()[this.pos()]);
+  private readonly audio = inject(AudioPlayer);
+
+  private readonly facts = computed(() => {
+    const d = this.data();
+    const out = new Map<string, string>();
+    if (d.dataKind !== 'measured') return out;
+    for (const [al, kind] of distinctFacts(this.data().topAlbums.slice(0, 5), (x) => this.factKinds(x))) out.set(al.key, this.factText(kind, al));
+    return out;
+  });
+  protected readonly fact = computed(() => {
+    const al = this.current();
+    return al ? this.facts().get(al.key) : undefined;
+  });
+
+  constructor() {
+    // each album plays its most played song, when we have a preview of it
+    effect(() => {
+      const al = this.current();
+      untracked(() => {
+        const t = al && this.data().topTracks.find((x) => x.previewUrl && x.album && same(x.album, al.title) && same(x.artist, al.artist));
+        if (t?.previewUrl) this.audio.play({ url: t.previewUrl, title: t.title, artist: t.artist });
+      });
+    });
+  }
+
+  /** How many of your top songs come from this album. */
+  private songsFrom(al: RankedAlbum): number {
+    return this.data().topTracks.filter((t) => t.album && same(t.album, al.title) && same(t.artist, al.artist)).length;
+  }
+
+  private factKinds(al: RankedAlbum): AlbumFact[] {
+    const kinds: AlbumFact[] = [];
+    if (al.peakDay) kinds.push('peakDay');
+    if (hasPeakMonth(al.months, al.peakMonth, al.plays)) kinds.push('peak');
+    if (activeMonths(al.months) >= 6) kinds.push('months');
+    if (this.songsFrom(al) >= 2) kinds.push('songs');
+    if (al.minutes >= 20) kinds.push('minutes');
+    kinds.push('plays');
+    return kinds;
+  }
+
+  private factText(kind: AlbumFact, al: RankedAlbum): string {
+    const year = this.data().year;
+    switch (kind) {
+      case 'peakDay':
+        return this.i18n.t('story.albums.facts.peakDay', { date: this.i18n.date(al.peakDay ?? 0) });
+      case 'peak':
+        return this.i18n.t('story.albums.facts.peak', { month: this.i18n.date(Date.UTC(year, al.peakMonth, 15), { month: 'long' }) });
+      case 'months':
+        return this.i18n.t('story.albums.facts.months', { n: activeMonths(al.months) });
+      case 'songs':
+        return this.i18n.t('story.albums.facts.songs', { n: this.songsFrom(al) });
+      case 'minutes':
+        return this.i18n.t('story.albums.minutes', { n: al.minutes });
+      default:
+        return this.i18n.t('story.albums.facts.plays', { n: al.plays });
+    }
+  }
   private startX = 0;
   private swiped = false;
 
@@ -141,3 +223,5 @@ export class CrateSlide {
     this.pos.update((p) => p + 1);
   }
 }
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

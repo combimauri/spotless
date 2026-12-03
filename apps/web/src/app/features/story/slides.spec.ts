@@ -15,7 +15,7 @@ describe('buildSlides', () => {
     const kinds = slides.map((s) => s.kind);
     expect(kinds[0]).toBe('intro-logo');
     expect(kinds[kinds.length - 1]).toBe('summary');
-    expect(kinds).toEqual(expect.arrayContaining(['first-track', 'minutes', 'age-quiz', 'genres', 'song-countdown', 'crate', 'pack', 'twin', 'time-machine']));
+    expect(kinds).toEqual(expect.arrayContaining(['first-track', 'minutes', 'age-quiz', 'genres', 'song-countdown', 'crate', 'pack', 'artist-binder', 'twin', 'time-machine']));
     expect(new Set(slides.map((s) => s.id)).size).toBe(slides.length);
   });
 
@@ -28,6 +28,7 @@ describe('buildSlides', () => {
       for (const s of byKind(k)) expect(s.selfAdvance).toBe(true);
     }
     expect(byKind('minutes')[0].autoMs).toBeUndefined();
+    expect(byKind('minutes')[0].introMs).toBeGreaterThan(1500);
     expect(slides.findIndex((s) => s.kind === 'song-countdown')).toBeLessThan(slides.findIndex((s) => s.id === 'songs'));
   });
 

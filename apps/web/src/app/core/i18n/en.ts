@@ -133,6 +133,7 @@ export const en: Dict = {
     startHint: 'Turn the volume up',
     share: 'Share this story',
     sharing: 'Preparing image…',
+    linkCopied: 'Link copied: paste it into your story with the link sticker.',
     nowPlaying: 'Now playing',
     mute: 'Mute',
     unmute: 'Unmute',

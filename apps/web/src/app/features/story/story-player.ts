@@ -19,7 +19,8 @@ import { ThermalBg } from '../../ui/thermal-bg';
 import { ACCENT_VAR, ListKind, buildSlides } from './slides';
 import { SlideView } from './slide-view';
 import { ReceiptsSheet } from './receipts-sheet';
-import { captureElement, shareOrDownload } from '../share/capture';
+import { captureElement, copyLink, shareOrDownload } from '../share/capture';
+import { Toasts } from '../../ui/toast';
 
 @Component({
   selector: 'sl-story-player',
@@ -142,6 +143,7 @@ export class StoryPlayer {
   readonly exit = output<void>();
 
   protected readonly audio = inject(AudioPlayer);
+  private readonly toasts = inject(Toasts);
   private readonly i18n = inject(I18n);
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
@@ -265,10 +267,13 @@ export class StoryPlayer {
   }
 
   protected async shareStory() {
+    // copy first, while the tap still counts as a user gesture
+    const copied = copyLink(this.shareUrl());
     this.sharing.set(true);
     try {
       const blob = await captureElement(this.frame().nativeElement, { hideChrome: true });
-      await shareOrDownload(blob, `spotless-${this.data().year}-${this.slide().id}.png`, this.shareUrl());
+      if (await copied) this.toasts.show(this.i18n.t('story.linkCopied'));
+      await shareOrDownload(blob, `spotless-${this.data().year}-${this.slide().id}.png`);
     } catch (err) {
       console.error(err);
     } finally {

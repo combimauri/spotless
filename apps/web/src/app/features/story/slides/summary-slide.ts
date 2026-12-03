@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChildren } from '@angular/core';
 import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
-import { captureElement, download, shareOrDownload } from '../../share/capture';
+import { captureElement, copyLink, download, shareOrDownload } from '../../share/capture';
+import { Toasts } from '../../../ui/toast';
 import { CardVariant, ShareCard } from '../../share/share-card';
 
 @Component({
@@ -126,6 +127,7 @@ export class SummarySlide {
   readonly deleteWrap = output<void>();
 
   private readonly i18n = inject(I18n);
+  private readonly toasts = inject(Toasts);
   private readonly cards = viewChildren('card', { read: ElementRef });
   protected readonly variants: CardVariant[] = ['year', 'moments', 'identity'];
   protected readonly active = signal(0);
@@ -150,9 +152,13 @@ export class SummarySlide {
   }
 
   protected async share() {
+    // copy first, while the tap still counts as a user gesture
+    const copied = copyLink(this.shareUrl());
     this.busy.set(true);
     try {
-      await shareOrDownload(await this.render(), this.filename(), this.shareUrl());
+      const blob = await this.render();
+      if (await copied) this.toasts.show(this.i18n.t('story.linkCopied'));
+      await shareOrDownload(blob, this.filename());
     } finally {
       this.busy.set(false);
     }

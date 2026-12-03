@@ -1,32 +1,46 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
 import { normalizePlaceId } from '@spotless/wrapped-core';
-import type { ListeningPlaceId, WrappedData } from '@spotless/wrapped-core';
-import type { RankedTrack } from '@spotless/wrapped-core';
+import type { ListeningPlaceId, RankedTrack, WrappedData } from '@spotless/wrapped-core';
 import { AudioPlayer } from '../../../core/audio-player';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { Artwork } from '../../../ui/artwork';
 import { FitText } from '../../../ui/fit-text';
-import { PLACE_VIDEOS } from './place-videos';
+import { PLACE_SCENES, SceneEffect } from './place-scenes';
 
-/** Where your songs float in the scene, in % of the (wider than the screen) video. One is in view, the rest you find by looking around. */
-const SPOTS = [
-  { x: 50, y: 30 },
-  { x: 21, y: 42 },
-  { x: 79, y: 36 },
-];
+/** Small seeded random so each place always gets the same dust, embers and twinkles. */
+function seeded(seed: string) {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  /** Animation duration and delay, seconds. */
+  dur: number;
+  delay: number;
+  /** Sideways drift, % of the scene width. */
+  drift: number;
+  size: number;
+}
 
 /**
- * "Your listening place": a looping video of the place (Mixkit, Free License, self-hosted
- * under /places), wider than the screen so you can drag to look around. A few of your top
- * songs float in the scene; tap one to play it. Falls back to the animated background when
- * a place has no video, and to the still poster with reduced motion.
+ * "Your listening place": a photo of the place, wider than the screen so you can drag to
+ * look around, with light effects that keep it alive (lamps breathing, rain on the
+ * window, embers, dust). Your top songs hide in spots of the scene: tap a marker to find
+ * the song and play it.
  */
 @Component({
   selector: 'sl-place-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, FitText, Artwork],
   template: `
-    @if (video(); as v) {
+    @if (scene(); as sc) {
       <div
         #media
         class="media"
@@ -37,273 +51,198 @@ const SPOTS = [
         (pointerup)="panEnd()"
         (pointercancel)="panEnd()"
       >
-        <div class="scene" [class.peek]="!looked()" aria-hidden="true">
-          @if (reduceMotion()) {
-            <img [src]="v.poster" alt="" />
-          } @else {
-            <video [src]="v.src" [poster]="v.poster" autoplay muted loop playsinline preload="auto" (canplay)="ready.set(true)" [class.ready]="ready()"></video>
-          }
+        <div class="scene" [class.peek]="!looked()" [style.aspect-ratio]="sc.ratio" aria-hidden="true">
+          <div class="world" [class.sway]="sc.sway">
+            <img class="photo" [src]="sc.src" alt="" (load)="ready.set(true)" [class.ready]="ready()" />
+            @for (fx of sc.effects; track $index) {
+              @switch (fx.kind) {
+                @case ('glow') {
+                  <i class="glow" [class.flicker]="glowOf(fx).flicker" [style.left.%]="glowOf(fx).x" [style.top.%]="glowOf(fx).y" [style.width.%]="glowOf(fx).size" [style.--c]="glowOf(fx).color" [style.animation-delay]="-$index * 0.7 + 's'"></i>
+                }
+                @case ('rain') {
+                  @let b = rainBox(fx);
+                  <i class="rain" [style.left.%]="b[0]" [style.top.%]="b[1]" [style.width.%]="b[2] - b[0]" [style.height.%]="b[3] - b[1]"></i>
+                }
+                @case ('sweep') {
+                  <i class="sweep"></i>
+                }
+                @case ('beams') {
+                  @for (r of beams; track r) {
+                    <i class="beam" [style.left.%]="r.x" [style.--c]="beamColor(fx)" [style.animation-delay]="r.delay + 's'" [style.--from]="r.from + 'deg'" [style.--to]="r.to + 'deg'"></i>
+                  }
+                }
+              }
+            }
+            @for (p of dust(); track $index) {
+              <i class="mote" [style.left.%]="p.x" [style.top.%]="p.y" [style.--size]="p.size + 'px'" [style.--drift]="p.drift + '%'" [style.animation-duration]="p.dur + 's'" [style.animation-delay]="p.delay + 's'"></i>
+            }
+            @for (p of embers(); track $index) {
+              <i class="ember" [style.left.%]="p.x" [style.top.%]="p.y" [style.--size]="p.size + 'px'" [style.--drift]="p.drift + '%'" [style.animation-duration]="p.dur + 's'" [style.animation-delay]="p.delay + 's'"></i>
+            }
+            @for (p of steam(); track $index) {
+              <i class="steam" [style.left.%]="p.x" [style.top.%]="p.y" [style.--drift]="p.drift + '%'" [style.animation-duration]="p.dur + 's'" [style.animation-delay]="p.delay + 's'"></i>
+            }
+            @for (p of twinkles(); track $index) {
+              <i class="twinkle" [style.left.%]="p.x" [style.top.%]="p.y" [style.--size]="p.size + 'px'" [style.animation-duration]="p.dur + 's'" [style.animation-delay]="p.delay + 's'"></i>
+            }
+          </div>
         </div>
         <div class="shade"></div>
-        <!-- songs live in the scene: same pan as the video, above the shade -->
-        <div class="scene chips" [class.peek]="!looked()">
-          @for (t of chips(); track t.key; let i = $index) {
+        <!-- the songs live in the scene: same pan as the photo, above the shade -->
+        <div class="scene spots" [class.peek]="!looked()" [style.aspect-ratio]="sc.ratio">
+          @for (t of songs(); track t.key; let i = $index) {
+            @let pos = sc.spots[i];
             <button
               type="button"
-              class="chip"
-              [class.on]="audio.current()?.title === t.title"
-              [style.left.%]="spots[i].x"
-              [style.top.%]="spots[i].y"
-              [style.animation-delay]="0.9 + i * 0.35 + 's'"
-              (click)="play(t)"
-              [attr.aria-label]="t.title + ' · ' + t.artist"
+              class="spot"
+              [class.found]="found().has(t.key)"
+              [class.playing]="playingKey() === t.key"
+              [style.left.%]="pos.x"
+              [style.top.%]="pos.y"
+              [style.animation-delay]="0.8 + i * 0.25 + 's'"
+              (click)="find(t)"
+              [attr.aria-label]="found().has(t.key) ? t.title + ' · ' + t.artist : ('story.place.hidden' | t)"
             >
-              <sl-artwork class="thumb" [url]="t.artworkUrl" [seed]="t.key" />
-              <span class="meta">
-                <span class="t">{{ t.title }}</span>
-                <span class="a">{{ t.artist }}</span>
-              </span>
+              @if (found().has(t.key)) {
+                <span class="chip">
+                  <sl-artwork class="thumb" [url]="t.artworkUrl" [seed]="t.key" />
+                  <span class="meta">
+                    <span class="t">{{ t.title }}</span>
+                    <span class="a">{{ t.artist }}</span>
+                  </span>
+                </span>
+              } @else {
+                <span class="marker">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 11-2-2.45V5l11-2v11.5a2.5 2.5 0 11-2-2.45V6.6l-7 1.27z" fill="currentColor" /></svg>
+                </span>
+              }
             </button>
           }
         </div>
+
+        <p class="found-count fade-in" style="animation-delay: 0.6s">{{ progress() }}</p>
         @if (!looked()) {
-          <p class="look fade-in" style="animation-delay: 1.4s">
+          <p class="look fade-in" style="animation-delay: 1.6s">
             ← <span class="touch">{{ 'story.place.look' | t }}</span><span class="mouse">{{ 'story.place.lookMouse' | t }}</span> →
           </p>
         }
       </div>
     }
-    <div class="copy" [class.on-video]="!!video()">
+    <div class="copy" [class.on-photo]="!!scene()">
       <p class="display label rise-in" style="animation-delay: 0.2s">{{ 'story.place.label' | t }}</p>
       <h2 class="display headline rise-in" style="animation-delay: 0.35s" slFitText>{{ placeName() }}</h2>
       <p class="body rise-in" style="animation-delay: 0.6s">{{ placeBecause() }}</p>
+      @if (scene(); as sc) {
+        <a class="credit fade-in" style="animation-delay: 1s" [href]="sc.credit.url" target="_blank" rel="noopener">
+          {{ 'story.place.photo' | t }}: {{ sc.credit.author }} · {{ sc.credit.license }}
+        </a>
+      }
     </div>
   `,
-  styles: `
-    :host {
-      position: absolute;
-      inset: 0;
-    }
-    .media {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      background: var(--bg);
-      cursor: grab;
-      &.dragging {
-        cursor: grabbing;
-      }
-    }
-    /* the scene keeps the video's 16:9 shape at full height, so most of it is off to the sides */
-    .scene {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      aspect-ratio: 16 / 9;
-      height: 100%;
-      transform: translateX(calc(-50% + var(--pan, 0px)));
-      transition: transform 0.5s var(--ease-out);
-    }
-    .dragging .scene {
-      transition: none;
-    }
-    /* before you look around, the scene glances left and right once to show it can */
-    .scene.peek {
-      animation: peek 2.6s 1.6s ease-in-out both;
-    }
-    @keyframes peek {
-      0%,
-      100% {
-        translate: 0 0;
-      }
-      30% {
-        translate: 7cqw 0;
-      }
-      70% {
-        translate: -7cqw 0;
-      }
-    }
-    video,
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      animation: place-zoom 12s ease-out both;
-    }
-    .chips {
-      pointer-events: none;
-    }
-    .chip {
-      position: absolute;
-      translate: -50% -50%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      max-width: 46cqw;
-      padding: 6px 12px 6px 6px;
-      border-radius: 10px;
-      background: rgb(20 20 20 / 0.6);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow:
-        0 10px 30px rgb(0 0 0 / 0.45),
-        inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
-      color: #fff;
-      text-align: left;
-      pointer-events: auto;
-      animation:
-        chip-in 0.6s var(--ease-spring) both,
-        bob 4s ease-in-out infinite;
-      transition: box-shadow 0.3s;
-    }
-    .chip:nth-child(2) {
-      animation-duration: 0.6s, 4.6s;
-    }
-    .chip.on {
-      box-shadow:
-        0 10px 30px rgb(0 0 0 / 0.45),
-        inset 0 0 0 2px var(--accent),
-        0 0 26px color-mix(in srgb, var(--accent) 50%, transparent);
-    }
-    .thumb {
-      width: 34px;
-      flex: none;
-      --art-radius: 6px;
-    }
-    .meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .t,
-    .a {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .t {
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .a {
-      font-size: 11px;
-      opacity: 0.75;
-    }
-    @keyframes chip-in {
-      from {
-        opacity: 0;
-        scale: 0.6;
-      }
-    }
-    @keyframes bob {
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-6px);
-      }
-    }
-    .look {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 46%;
-      margin: 0;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
-      pointer-events: none;
-    }
-    .mouse {
-      display: none;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .touch {
-        display: none;
-      }
-      .mouse {
-        display: inline;
-      }
-    }
-    video {
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-    video.ready {
-      opacity: 1;
-    }
-    .shade {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(to bottom, rgb(20 20 20 / 0.55) 0%, transparent 22%, transparent 42%, rgb(20 20 20 / 0.92) 78%),
-        radial-gradient(120% 60% at 50% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
-    }
-    .copy {
-      pointer-events: none;
-      position: absolute;
-      left: 8cqw;
-      right: 8cqw;
-      bottom: 15cqh;
-      display: flex;
-      flex-direction: column;
-      gap: 1.6cqh;
-      text-align: center;
-      align-items: center;
-    }
-    .copy.on-video {
-      text-align: left;
-      align-items: flex-start;
-    }
-    .label {
-      font-size: clamp(13px, 4.2cqw, 22px);
-    }
-    .headline {
-      font-size: clamp(22px, 8cqw, 42px);
-      text-wrap: balance;
-      overflow-wrap: normal;
-    }
-    .body {
-      margin: 0;
-      font-size: clamp(13px, 3.9cqw, 18px);
-      line-height: 1.35;
-      font-weight: 500;
-      color: #fff;
-    }
-    @keyframes place-zoom {
-      from {
-        transform: scale(1.08);
-      }
-      to {
-        transform: scale(1);
-      }
-    }
-  `,
+  styleUrl: './place-slide.scss',
 })
 export class PlaceSlide {
   readonly data = input.required<WrappedData>();
   private readonly i18n = inject(I18n);
-  protected readonly audio = inject(AudioPlayer);
+  private readonly audio = inject(AudioPlayer);
   private readonly media = viewChild<ElementRef<HTMLElement>>('media');
-  protected readonly spots = SPOTS;
 
+  protected readonly ready = signal(false);
   /** Horizontal offset of the scene (px); 0 = centred. */
   protected readonly pan = signal(0);
   protected readonly dragging = signal(false);
   /** Set after the first look around: hides the hint and the glance animation. */
   protected readonly looked = signal(false);
+  protected readonly found = signal<ReadonlySet<string>>(new Set());
   private drag: { x: number; pan: number; max: number } | null = null;
 
-  /** Your top songs with artwork, floating in the scene. */
-  protected readonly chips = computed(() => this.data().topTracks.filter((t) => t.artworkUrl).slice(0, SPOTS.length));
+  private readonly placeId = computed<ListeningPlaceId | undefined>(() => normalizePlaceId(this.data().listeningPlace?.id));
+  protected readonly scene = computed(() => {
+    const id = this.placeId();
+    return id ? PLACE_SCENES[id] : undefined;
+  });
+
+  /** Your top songs with artwork, one per hiding spot. */
+  protected readonly songs = computed(() => {
+    const spots = this.scene()?.spots.length ?? 0;
+    return this.data().topTracks.filter((t) => t.artworkUrl).slice(0, spots);
+  });
+
+  protected readonly playingKey = computed(() => {
+    const now = this.audio.current();
+    return this.songs().find((t) => now?.title === t.title && now.artist === t.artist)?.key;
+  });
+
+  protected readonly progress = computed(() => {
+    const total = this.songs().length;
+    const n = this.found().size;
+    if (!n) return this.i18n.t('story.place.find', { n: total });
+    if (n < total) return this.i18n.t('story.place.found', { n, total });
+    return this.i18n.t('story.place.allFound');
+  });
+
+  /* ---- particles, seeded per place so every visit looks the same */
+  private readonly rand = computed(() => seeded(this.placeId() ?? 'place'));
+  private effect<K extends SceneEffect['kind']>(kind: K) {
+    return (this.scene()?.effects ?? []).filter((e): e is Extract<SceneEffect, { kind: K }> => e.kind === kind);
+  }
+  protected readonly dust = computed<Particle[]>(() => {
+    const r = this.rand();
+    return this.effect('dust').flatMap((e) =>
+      Array.from({ length: e.count ?? 12 }, () => ({ x: r() * 100, y: 15 + r() * 70, dur: 9 + r() * 8, delay: -r() * 12, drift: (r() - 0.5) * 6, size: 2 + r() * 3 })),
+    );
+  });
+  protected readonly embers = computed<Particle[]>(() => {
+    const r = this.rand();
+    return this.effect('embers').flatMap((e) =>
+      Array.from({ length: 16 }, () => ({ x: e.x + (r() - 0.5) * 8, y: e.y + r() * 10, dur: 2.4 + r() * 2.2, delay: -r() * 4, drift: (r() - 0.5) * 10, size: 2 + r() * 3 })),
+    );
+  });
+  protected readonly steam = computed<Particle[]>(() => {
+    const r = this.rand();
+    return this.effect('steam').flatMap((e) => Array.from({ length: 4 }, (_, i) => ({ x: e.x, y: e.y, dur: 4 + r() * 2, delay: -i * 1.2, drift: (r() - 0.5) * 4, size: 0 })));
+  });
+  protected readonly twinkles = computed<Particle[]>(() => {
+    const r = this.rand();
+    return this.effect('twinkle').flatMap((e) => e.points.map(([x, y]) => ({ x, y, dur: 1.6 + r() * 2.4, delay: -r() * 3, drift: 0, size: 3 + r() * 3 })));
+  });
+  protected readonly beams = [
+    { x: 22, from: -14, to: 10, delay: 0 },
+    { x: 50, from: 12, to: -12, delay: -2 },
+    { x: 78, from: -8, to: 16, delay: -4 },
+  ];
+
+  /* ---- template helpers (narrow the effect union) */
+  protected glowOf(fx: SceneEffect) {
+    return fx as Extract<SceneEffect, { kind: 'glow' }>;
+  }
+  protected rainBox(fx: SceneEffect): [number, number, number, number] {
+    return (fx as Extract<SceneEffect, { kind: 'rain' }>).box ?? [0, 0, 100, 100];
+  }
+  protected beamColor(fx: SceneEffect) {
+    return (fx as Extract<SceneEffect, { kind: 'beams' }>).color;
+  }
+
+  constructor() {
+    // start looking at the scene's focus point, so a hiding spot is in view
+    afterNextRender(() => {
+      const sc = this.scene();
+      const el = this.media()?.nativeElement;
+      const scene = el?.querySelector<HTMLElement>('.scene');
+      if (!sc || !el || !scene) return;
+      const max = Math.max(0, (scene.offsetWidth - el.offsetWidth) / 2);
+      const want = ((50 - sc.focus) / 100) * scene.offsetWidth;
+      this.pan.set(Math.max(-max, Math.min(max, want)));
+    });
+  }
+
+  protected find(t: RankedTrack) {
+    if (!this.found().has(t.key)) this.found.update((s) => new Set(s).add(t.key));
+    if (t.previewUrl) this.audio.play({ url: t.previewUrl, title: t.title, artist: t.artist });
+  }
 
   protected panDown(e: PointerEvent) {
-    if ((e.target as HTMLElement).closest('button')) return;
+    if ((e.target as HTMLElement).closest('button, a')) return;
     const el = this.media()?.nativeElement;
     const scene = el?.querySelector<HTMLElement>('.scene');
     if (!el || !scene) return;
@@ -324,18 +263,6 @@ export class PlaceSlide {
     this.drag = null;
     this.dragging.set(false);
   }
-
-  protected play(t: RankedTrack) {
-    if (t.previewUrl) this.audio.play({ url: t.previewUrl, title: t.title, artist: t.artist });
-  }
-  protected readonly ready = signal(false);
-  protected readonly reduceMotion = signal(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-
-  private readonly placeId = computed<ListeningPlaceId | undefined>(() => normalizePlaceId(this.data().listeningPlace?.id));
-  protected readonly video = computed(() => {
-    const id = this.placeId();
-    return id ? PLACE_VIDEOS[id] : undefined;
-  });
 
   protected readonly placeName = computed(() => {
     const id = this.placeId();

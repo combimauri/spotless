@@ -248,6 +248,11 @@ export const en: Dict = {
       label: 'Your listening place',
       look: 'Swipe to look around',
       lookMouse: 'Drag to look around',
+      find: '{n} songs are hiding here',
+      found: 'You found {n} of {total}',
+      allFound: 'You found them all!',
+      hidden: 'Hidden song',
+      photo: 'Photo',
       because: 'Because of all that {d} music.',
       descriptors: {
         'late-night': 'late-night',
@@ -377,7 +382,7 @@ export const en: Dict = {
           'For artwork, 30-second previews and genres we query the public Deezer and iTunes catalogs, sending only song and artist names.',
           'Sound twin: we anonymously compare your top artists with other Wrapped. We never reveal who your twin is.',
           'The app and database are hosted on Railway.',
-          'The "Your listening place" videos come from Mixkit (mixkit.co) under its free license and are served by Spotless: your device never connects to Mixkit.',
+          'The "Your listening place" photos come from Wikimedia Commons and rawpixel under free licenses (public domain, CC0 or CC BY, each credited to its author) and are served by Spotless: your device never connects to those sites.',
         ],
       },
       {

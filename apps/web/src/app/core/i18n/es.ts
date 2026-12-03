@@ -246,6 +246,11 @@ export const es = {
       label: 'Tu lugar para escuchar',
       look: 'Desliza para mirar alrededor',
       lookMouse: 'Arrastra para mirar alrededor',
+      find: 'Hay {n} canciones escondidas acá',
+      found: 'Encontraste {n} de {total}',
+      allFound: '¡Las encontraste todas!',
+      hidden: 'Canción escondida',
+      photo: 'Foto',
       because: 'Por toda esa música {d}.',
       descriptors: {
         'late-night': 'de madrugada',
@@ -375,7 +380,7 @@ export const es = {
           'Para portadas, previews de 30 segundos y géneros consultamos los catálogos públicos de Deezer e iTunes, enviando solo nombres de canciones y artistas.',
           'Gemelo sonoro: comparamos de forma anónima tus artistas top con los de otros Wrapped. Nunca mostramos quién es tu gemelo.',
           'La app y la base de datos están alojadas en Railway.',
-          'Los videos de «Tu lugar para escuchar» son de Mixkit (mixkit.co), con su licencia gratuita, y los servimos desde Spotless: tu dispositivo no se conecta a Mixkit.',
+          'Las fotos de «Tu lugar para escuchar» vienen de Wikimedia Commons y rawpixel, con licencias libres (dominio público, CC0 o CC BY, con crédito al autor en cada una), y las servimos desde Spotless: tu dispositivo no se conecta a esos sitios.',
         ],
       },
       {

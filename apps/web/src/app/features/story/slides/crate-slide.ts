@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { Artwork } from '../../../ui/artwork';
+import { FitText } from '../../../ui/fit-text';
 
 /** Album "crate": a tilted stack of covers you flick through, from #5 up to #1. */
 @Component({
   selector: 'sl-crate-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, Artwork],
+  imports: [TranslatePipe, Artwork, FitText],
   template: `
     <div class="wrap">
       <button type="button" class="stack" [attr.aria-label]="'story.albums.swipe' | t" (pointerdown)="down($event)" (pointerup)="up($event)" (click)="advance()">
@@ -26,7 +27,7 @@ import { Artwork } from '../../../ui/artwork';
       @if (current(); as al) {
         <div class="caption" [attr.data-k]="al.key">
           <p class="display label rise-in">{{ 'story.albums.top' | t: { rank: al.rank } }}</p>
-          <h2 class="display title rise-in" style="animation-delay: 0.1s">{{ al.title }}</h2>
+          <h2 class="display title rise-in" style="animation-delay: 0.1s" slFitText>{{ al.title }}</h2>
           <p class="sub rise-in" style="animation-delay: 0.2s">{{ al.artist }}</p>
           @if (data().dataKind === 'measured') {
             <p class="sub dim rise-in" style="animation-delay: 0.3s">{{ 'story.albums.minutes' | t: { n: al.minutes } }}</p>
@@ -88,7 +89,7 @@ import { Artwork } from '../../../ui/artwork';
     }
     .title {
       font-size: clamp(20px, 7.4cqw, 38px);
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
     }
     .sub {
       margin: 0;

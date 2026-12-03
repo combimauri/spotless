@@ -111,7 +111,7 @@
         </div>
         <div class="hero-copy">
           <p class="display label rise-in">{{ 'story.songs.topLabel' | t }}</p>
-          <h2 class="display headline rise-in" style="animation-delay: 0.15s">{{ t.title }}</h2>
+          <h2 class="display headline rise-in" style="animation-delay: 0.15s" slFitText>{{ t.title }}</h2>
           <p class="body strong rise-in" style="animation-delay: 0.3s">{{ t.artist }}</p>
           @if (d.dataKind === 'measured') {
             <p class="body small rise-in" style="animation-delay: 0.5s">
@@ -134,7 +134,7 @@
         </div>
         <div class="hero-copy">
           <p class="display label rise-in">{{ 'story.artists.topLabel' | t }}</p>
-          <h2 class="display headline rise-in" style="animation-delay: 0.15s">{{ a.name }}</h2>
+          <h2 class="display headline rise-in" style="animation-delay: 0.15s" slFitText>{{ a.name }}</h2>
           @if (d.dataKind === 'measured') {
             <p class="body rise-in" style="animation-delay: 0.35s">{{ 'story.artists.topLine' | t: { n: a.minutes } }}</p>
           } @else if (d.dataKind === 'ranked' && d.artistCards[0]) {

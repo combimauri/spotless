@@ -3,6 +3,7 @@ import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
 import { Artwork } from '../../ui/artwork';
 import { CountUp } from '../../ui/count-up';
+import { FitText } from '../../ui/fit-text';
 import { Logo } from '../../ui/logo';
 import { ThermalBg } from '../../ui/thermal-bg';
 import { Slide } from './slides';
@@ -17,7 +18,7 @@ import { StatusArt } from './slides/status-art';
 @Component({
   selector: 'sl-slide-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, Artwork, CountUp, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt],
+  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt],
   templateUrl: './slide-view.html',
   styleUrl: './slide-view.scss',
 })

@@ -3,6 +3,7 @@ import type { ArtistCard, WrappedData } from '@spotless/wrapped-core';
 import { AudioPlayer } from '../../../core/audio-player';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { Artwork } from '../../../ui/artwork';
+import { FitText } from '../../../ui/fit-text';
 
 /**
  * Sealed holographic pack -> tear open -> five collectible artist cards
@@ -11,14 +12,14 @@ import { Artwork } from '../../../ui/artwork';
 @Component({
   selector: 'sl-pack-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, Artwork],
+  imports: [TranslatePipe, Artwork, FitText],
   template: `
     <div class="wrap">
       @if (!opened()) {
         <button type="button" class="pack pop-in" [class.tearing]="tearing()" (click)="open()" [attr.aria-label]="'story.artists.packHint' | t">
           <span class="foil"></span>
           <span class="pack-top"></span>
-          <span class="pack-title display">{{ 'story.artists.packTitle' | t }}</span>
+          <span class="pack-title display" slFitText>{{ 'story.artists.packTitle' | t }}</span>
           <span class="pack-year">SPOTLESS · {{ data().year }}</span>
         </button>
         <p class="hint fade-in" style="animation-delay: .6s">{{ 'story.artists.packHint' | t }}</p>
@@ -31,7 +32,7 @@ import { Artwork } from '../../../ui/artwork';
                 <span class="foil"></span>
                 <span class="rank-badge display">#{{ c.rank }}</span>
                 <sl-artwork class="photo" [url]="c.imageUrl" [seed]="c.artistKey" [round]="true" [alt]="c.name" />
-                <span class="name display-condensed">{{ c.name }}</span>
+                <span class="name display-condensed" slFitText>{{ c.name }}</span>
                 <span class="power">
                   <span class="power-label">{{ 'story.artists.power' | t }}</span>
                   <span class="power-num num">{{ c.power }}</span>
@@ -40,7 +41,7 @@ import { Artwork } from '../../../ui/artwork';
               <!-- back -->
               <span class="face back">
                 <span class="foil"></span>
-                <span class="name display-condensed small">{{ c.name }}</span>
+                <span class="name display-condensed small" slFitText>{{ c.name }}</span>
                 <dl>
                   @if (c.firstPlayedAt) {
                     <div><dt>{{ 'story.artists.since' | t }}</dt><dd>{{ i18n.date(c.firstPlayedAt, { month: 'short', year: 'numeric' }) }}</dd></div>

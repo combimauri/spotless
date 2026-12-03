@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import type { RankedTrack, WrappedData } from '@spotless/wrapped-core';
 import { AudioPlayer } from '../../../core/audio-player';
 import { TranslatePipe } from '../../../core/i18n/i18n';
+import { FitText } from '../../../ui/fit-text';
 
 @Component({
   selector: 'sl-genres-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, FitText],
   template: `
     <div class="wrap">
       <h2 class="display title rise-in">{{ 'story.genres.title' | t }}</h2>
@@ -16,7 +17,7 @@ import { TranslatePipe } from '../../../core/i18n/i18n';
             <button type="button" class="row" [class.active]="active() === i" (click)="select(i)">
               <span class="rank">{{ i + 1 }}</span>
               <span class="name">
-                <span class="display g">{{ g.name }}</span>
+                <span class="display g" slFitText>{{ g.name }}</span>
                 @if (active() === i) {
                   <span class="tap fade-in">{{ 'story.genres.tap' | t }}</span>
                 }
@@ -88,7 +89,8 @@ import { TranslatePipe } from '../../../core/i18n/i18n';
     .g {
       font-size: clamp(18px, 7cqw, 34px);
       line-height: 1;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      min-width: 0;
     }
     .tap {
       font-size: clamp(10px, 2.9cqw, 13px);

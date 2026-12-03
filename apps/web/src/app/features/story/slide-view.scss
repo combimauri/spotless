@@ -185,7 +185,7 @@
 
   .headline {
     font-size: clamp(26px, 10cqw, 54px);
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 }
 @keyframes hero-zoom {

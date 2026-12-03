@@ -5,7 +5,7 @@
 #   everything else   -> Angular SPA (index.html fallback)
 #
 # Build:  docker build -t spotless .
-# Run:    docker run -p 3000:3000 -e DATABASE_URL=... -e WEB_ORIGIN=... -e PUBLIC_URL=... -e JWT_SECRET=... spotless
+# Run:    docker run -p 3000:3000 -e DATABASE_URL=... -e WEB_ORIGIN=... -e PUBLIC_URL=... spotless
 # Migrations (run before each deploy): npx prisma migrate deploy --config prisma.config.ts
 
 ARG NODE_IMAGE=node:26-slim

@@ -36,9 +36,11 @@ import { demoWrapped } from '../../core/demo-data';
               <a [routerLink]="['/w', w.slug]" class="pill pill-accent big">{{ 'home.mine.view' | t }}</a>
               <button type="button" class="pill pill-ghost big" (click)="dialog.set('replace')">{{ 'home.mine.create' | t }}</button>
             </div>
-            <button type="button" class="delete-link rise-in" style="animation-delay: .36s" (click)="dialog.set('delete')">
-              {{ 'home.mine.delete' | t }}
-            </button>
+            <div class="mine-links rise-in" style="animation-delay: .36s">
+              <a routerLink="/demo" class="demo-link">{{ 'home.demo' | t }}</a>
+              <span aria-hidden="true">·</span>
+              <button type="button" class="delete-link" (click)="dialog.set('delete')">{{ 'home.mine.delete' | t }}</button>
+            </div>
           } @else {
             <div class="ctas rise-in" style="animation-delay: .24s">
               <a routerLink="/start" class="pill pill-accent big">{{ 'home.cta' | t: { year: year } }}</a>
@@ -164,9 +166,22 @@ import { demoWrapped } from '../../core/demo-data';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .mine-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      color: var(--ink-faint);
+      font-size: 13px;
+    }
+    .demo-link {
+      color: var(--ink-dim);
+      font-weight: 600;
+      text-underline-offset: 3px;
+    }
     .delete-link {
       display: inline-block;
-      margin-top: 16px;
       color: #ff8a80;
       font-size: 13px;
       font-weight: 600;

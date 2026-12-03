@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild, viewChildren } from '@angular/core';
 import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
-import { captureElement, copyLink, download, shareOrDownload } from '../../share/capture';
-import { Toasts } from '../../../ui/toast';
+import { captureElement, download } from '../../share/capture';
+import { ShareImage, ShareSheet } from '../../share/share-sheet';
 import { CardVariant, ShareCard } from '../../share/share-card';
 
 @Component({
   selector: 'sl-summary-slide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, ShareCard],
+  imports: [TranslatePipe, ShareCard, ShareSheet],
   template: `
     <div class="wrap">
       <h2 class="display title rise-in">{{ 'story.summary.title' | t: { year: data().year } }}</h2>
@@ -52,6 +52,9 @@ import { CardVariant, ShareCard } from '../../share/share-card';
         }
       </div>
     </div>
+    @if (shareImage(); as img) {
+      <sl-share-sheet [image]="img" (closed)="shareImage.set(null)" />
+    }
   `,
   styles: `
     :host {
@@ -156,12 +159,12 @@ export class SummarySlide {
   readonly deleteWrap = output<void>();
 
   private readonly i18n = inject(I18n);
-  private readonly toasts = inject(Toasts);
   private readonly cards = viewChildren('card', { read: ElementRef });
   private readonly carousel = viewChild.required<ElementRef<HTMLElement>>('carousel');
   protected readonly variants: CardVariant[] = ['year', 'moments', 'identity'];
   protected readonly active = signal(0);
   protected readonly busy = signal(false);
+  protected readonly shareImage = signal<ShareImage | null>(null);
   protected readonly copied = signal(false);
 
   /** Distance between two snapped cards (card width + gap). */
@@ -192,14 +195,11 @@ export class SummarySlide {
     return `spotless-wrapped-${this.data().year}-${this.variants[this.active()]}.png`;
   }
 
+  /** Render the card and show it in the share preview (share or download from there). */
   protected async share() {
-    // copy first, while the tap still counts as a user gesture
-    const copied = copyLink(this.shareUrl());
     this.busy.set(true);
     try {
-      const blob = await this.render();
-      if (await copied) this.toasts.show(this.i18n.t('story.linkCopied'));
-      await shareOrDownload(blob, this.filename());
+      this.shareImage.set({ blob: await this.render(), filename: this.filename() });
     } finally {
       this.busy.set(false);
     }

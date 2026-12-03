@@ -131,7 +131,11 @@ export const es = {
     startHint: 'Sube el volumen',
     share: 'Compartir esta historia',
     sharing: 'Preparando imagen…',
-    linkCopied: 'Link copiado: pégalo en tu historia con el sticker de enlace.',
+    shareSheet: {
+      title: 'Tu imagen está lista',
+      share: 'Compartir',
+      download: 'Descargar',
+    },
     nowPlaying: 'Sonando',
     mute: 'Silenciar',
     unmute: 'Activar sonido',

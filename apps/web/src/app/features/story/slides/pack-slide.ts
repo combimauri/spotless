@@ -90,7 +90,7 @@ const REVEAL_MS = 900;
               }
             </button>
             @if (!mystery()) {
-              <button type="button" class="round-btn nav" (click)="nextCard()" [attr.aria-label]="'story.artists.nextCard' | t">
+              <button type="button" class="round-btn nav" data-chrome (click)="nextCard()" [attr.aria-label]="'story.artists.nextCard' | t">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             }
@@ -100,7 +100,7 @@ const REVEAL_MS = 900;
               <i [class.on]="i <= pos()"></i>
             }
           </div>
-          <p class="hint">
+          <p class="hint" data-chrome>
             <span class="touch">{{ hintKey() | t }}</span>
             <span class="mouse">{{ hintKey() + 'Mouse' | t }}</span>
           </p>

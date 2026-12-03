@@ -25,10 +25,10 @@ import { ArtistCardView } from './artist-card';
             </div>
           }
         </div>
-        <button type="button" class="round-btn nav prev" (click)="select(active() - 1)" [disabled]="active() === 0" [attr.aria-label]="'story.summary.prevCard' | t">
+        <button type="button" class="round-btn nav prev" data-chrome (click)="select(active() - 1)" [disabled]="active() === 0" [attr.aria-label]="'story.summary.prevCard' | t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <button type="button" class="round-btn nav next" (click)="select(active() + 1)" [disabled]="active() === cards().length - 1" [attr.aria-label]="'story.summary.nextCard' | t">
+        <button type="button" class="round-btn nav next" data-chrome (click)="select(active() + 1)" [disabled]="active() === cards().length - 1" [attr.aria-label]="'story.summary.nextCard' | t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>

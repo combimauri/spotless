@@ -20,13 +20,13 @@ import { ThermalBg } from '../../ui/thermal-bg';
 import { ACCENT_VAR, DEFAULT_INTRO_MS, ListKind, buildSlides } from './slides';
 import { SlideView } from './slide-view';
 import { ReceiptsSheet } from './receipts-sheet';
-import { captureElement, copyLink, shareOrDownload } from '../share/capture';
-import { Toasts } from '../../ui/toast';
+import { captureElement } from '../share/capture';
+import { ShareImage, ShareSheet } from '../share/share-sheet';
 
 @Component({
   selector: 'sl-story-player',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ThermalBg, Logo, SlideView, ReceiptsSheet, TranslatePipe],
+  imports: [ThermalBg, Logo, SlideView, ReceiptsSheet, ShareSheet, TranslatePipe],
   host: {
     '[style.--accent]': 'accentVar()',
     '(window:keydown)': 'onKey($event)',
@@ -135,6 +135,10 @@ import { Toasts } from '../../ui/toast';
         <sl-receipts-sheet [kind]="kind" [data]="data()" (closed)="receipts.set(null)" />
       }
 
+      @if (shareImage(); as img) {
+        <sl-share-sheet [image]="img" (closed)="shareImage.set(null)" />
+      }
+
       @if (exitOpen()) {
         <div class="dialog-backdrop" data-chrome tabindex="-1" (click)="onExitBackdrop($event)" (keyup.escape)="exitOpen.set(false)" animate.enter="fade-in">
           <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="exit-title" aria-describedby="exit-body" animate.enter="pop-in">
@@ -162,7 +166,6 @@ export class StoryPlayer {
   readonly exit = output<void>();
 
   protected readonly audio = inject(AudioPlayer);
-  private readonly toasts = inject(Toasts);
   private readonly i18n = inject(I18n);
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
@@ -177,6 +180,8 @@ export class StoryPlayer {
   protected readonly accentVar = computed(() => ACCENT_VAR[this.slide().accent]);
   protected readonly receipts = signal<ListKind | null>(null);
   protected readonly sharing = signal(false);
+  /** Captured story waiting in the share preview. */
+  protected readonly shareImage = signal<ShareImage | null>(null);
   protected readonly exitOpen = signal(false);
   private readonly exitCancel = viewChild<ElementRef<HTMLButtonElement>>('exitCancel');
 
@@ -187,7 +192,7 @@ export class StoryPlayer {
   protected readonly introDone = signal(false);
   /** Finger / mouse held down on the story: pause the timer (like holding a story). */
   protected readonly held = signal(false);
-  protected readonly paused = computed(() => this.held() || this.exitOpen() || !!this.receipts());
+  protected readonly paused = computed(() => this.held() || this.exitOpen() || !!this.receipts() || !!this.shareImage());
   protected readonly timerMs = computed(() => this.slide().autoMs ?? this.slide().introMs ?? DEFAULT_INTRO_MS);
   /** Restarts the timer line's CSS animation on every slide change. */
   protected readonly timerKey = computed(() => [this.index()]);
@@ -271,6 +276,10 @@ export class StoryPlayer {
 
   protected onKey(e: KeyboardEvent) {
     this.audio.unlock();
+    if (this.shareImage()) {
+      if (e.key === 'Escape') this.shareImage.set(null);
+      return;
+    }
     if (this.exitOpen()) {
       if (e.key === 'Escape') this.exitOpen.set(false);
       return;
@@ -318,7 +327,7 @@ export class StoryPlayer {
     this.audio.unlock();
     const start = this.downAt;
     this.downAt = null;
-    if (!start || this.receipts() || this.exitOpen()) return;
+    if (!start || this.receipts() || this.exitOpen() || this.shareImage()) return;
     const target = e.target as HTMLElement;
     if (target.closest('button, a, input, [data-chrome], [data-interactive]')) return;
     const dx = e.clientX - start.x;
@@ -335,14 +344,12 @@ export class StoryPlayer {
     else this.next();
   }
 
+  /** Capture the story as an image and show it in the share preview (share or download from there). */
   protected async shareStory() {
-    // copy first, while the tap still counts as a user gesture
-    const copied = copyLink(this.shareUrl());
     this.sharing.set(true);
     try {
       const blob = await captureElement(this.frame().nativeElement, { hideChrome: true });
-      if (await copied) this.toasts.show(this.i18n.t('story.linkCopied'));
-      await shareOrDownload(blob, `spotless-${this.data().year}-${this.slide().id}.png`);
+      this.shareImage.set({ blob, filename: `spotless-${this.data().year}-${this.slide().id}.png` });
     } catch (err) {
       console.error(err);
     } finally {

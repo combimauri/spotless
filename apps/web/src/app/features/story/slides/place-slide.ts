@@ -122,7 +122,7 @@ interface Particle {
 
         <p class="found-count fade-in" style="animation-delay: 0.6s">{{ progress() }}</p>
         @if (!looked()) {
-          <p class="look fade-in" style="animation-delay: 1.6s">
+          <p class="look fade-in" data-chrome style="animation-delay: 1.6s">
             ← <span class="touch">{{ 'story.place.look' | t }}</span><span class="mouse">{{ 'story.place.lookMouse' | t }}</span> →
           </p>
         }

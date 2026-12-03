@@ -35,28 +35,6 @@ export async function captureElement(node: HTMLElement, opts: CaptureOptions = {
   return blob;
 }
 
-/**
- * Native share sheet with ONLY the image (mobile), otherwise download.
- * No title/text/url on purpose: when a share carries text, apps such as Instagram
- * either disappear from the sheet or receive a link instead of the picture.
- * Instagram Stories can't be opened with a picture from the web (its API is native-only),
- * so the share sheet is the way in: Android lists "Stories", iOS lists "Instagram" → Story.
- */
-export async function shareOrDownload(blob: Blob, filename: string): Promise<'shared' | 'downloaded'> {
-  const file = new File([blob], filename, { type: 'image/png' });
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (nav.share && nav.canShare?.({ files: [file] })) {
-    try {
-      await nav.share({ files: [file] });
-      return 'shared';
-    } catch (err) {
-      if ((err as DOMException)?.name === 'AbortError') return 'shared';
-    }
-  }
-  download(blob, filename);
-  return 'downloaded';
-}
-
 export function download(blob: Blob, filename: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -65,16 +43,4 @@ export function download(blob: Blob, filename: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
-/**
- * Copy the Wrapped link so it can be pasted into Instagram's link sticker.
- * Call it synchronously from the tap handler (before any await) so the browser allows it.
- */
-export function copyLink(url: string | undefined): Promise<boolean> {
-  if (!url || !navigator.clipboard?.writeText) return Promise.resolve(false);
-  return navigator.clipboard.writeText(url).then(
-    () => true,
-    () => false,
-  );
 }

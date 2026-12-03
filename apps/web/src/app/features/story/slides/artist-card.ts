@@ -116,6 +116,19 @@ import { FitText } from '../../../ui/fit-text';
       }
     }
 
+    /*
+     * Hide the face turned away from you, switching halfway through the flip (when the card
+     * is edge-on). backface-visibility alone is enough on screen, but the share capture
+     * (html-to-image) ignores it and would paint the mirrored back over the front.
+     */
+    .face {
+      transition: visibility 0s linear 0.35s;
+    }
+    .card:not(.flipped) .back,
+    .card.flipped .front {
+      visibility: hidden;
+    }
+
     .back {
       transform: rotateY(180deg);
       justify-content: center;

@@ -25,7 +25,7 @@ export const PLACE_VIDEOS: Partial<Record<ListeningPlaceId, PlaceVideo>> = {
   'basement-show': v('basement-show', 472),
   'beach-bonfire': v('beach-bonfire', 4555),
   'long-haul-flight': v('long-haul-flight', 4368),
-  // 'laundromat-3am': no Free-licensed laundromat clip on Mixkit yet → animated background
+  'midnight-vinyl': v('midnight-vinyl', 42920),
   'kitchen-dance': v('kitchen-dance', 4565),
   'gym-6am': v('gym-6am', 52088),
   'rainy-cabin': v('rainy-cabin', 2846),

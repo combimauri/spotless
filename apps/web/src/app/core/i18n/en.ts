@@ -237,7 +237,7 @@ export const en: Dict = {
         'basement-show': 'A packed basement with a sticky floor',
         'beach-bonfire': 'A bonfire on the beach',
         'long-haul-flight': 'The window seat of a 12-hour flight',
-        'laundromat-3am': 'A laundromat open at 3 a.m.',
+        'midnight-vinyl': 'Your room at midnight, with a record spinning',
         'kitchen-dance': 'The kitchen, dancing while the water boils',
         'gym-6am': 'The gym at 6 in the morning',
         'rainy-cabin': 'A cabin while it rains outside',

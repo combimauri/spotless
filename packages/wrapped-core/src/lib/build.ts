@@ -229,7 +229,7 @@ const PLACE_GENRES: Record<ListeningPlaceId, RegExp> = {
   'basement-show': /(punk|metal|hardcore|emo|grunge|garage|post.?punk|noise|rock)/i,
   'beach-bonfire': /(folk|acoustic|reggae|surf|bossa|singer.?songwriter|ska)/i,
   'long-haul-flight': /(ambient|soundtrack|score|post.?rock|neo.?classical|cinematic|new age)/i,
-  'laundromat-3am': /(indie|bedroom|lo.?fi|shoegaze|dream pop|alternative|slowcore)/i,
+  'midnight-vinyl': /(indie|bedroom|lo.?fi|shoegaze|dream pop|alternative|slowcore)/i,
   'kitchen-dance': /(reggaeton|latin|salsa|cumbia|bachata|merengue|dembow|k.?pop|dance pop|urbano)/i,
   'gym-6am': /(edm|electro|hardstyle|dubstep|drum and bass|dnb|workout|trap latino)/i,
   'rainy-cabin': /(jazz|blues|soul|chill|downtempo|piano|lounge|neo.?soul)/i,
@@ -237,6 +237,17 @@ const PLACE_GENRES: Record<ListeningPlaceId, RegExp> = {
   'library-corner': /(classical|baroque|opera|chamber|orchestral|instrumental|minimal)/i,
   'road-trip': /(country|americana|classic rock|soft rock|southern|heartland|bluegrass|rock en espanol|rock en español)/i,
 };
+
+/** Places that were renamed; Wrapped saved with the old id show the new place. */
+const LEGACY_PLACE_IDS: Record<string, ListeningPlaceId> = {
+  'laundromat-3am': 'midnight-vinyl',
+};
+
+/** Current id for a stored place id (handles renamed places). */
+export function normalizePlaceId(id: string | undefined): ListeningPlaceId | undefined {
+  if (!id) return undefined;
+  return LEGACY_PLACE_IDS[id] ?? (id as ListeningPlaceId);
+}
 
 /** Listening place from genres only (playlist mode has no time-of-day data). */
 export function listeningPlaceFromGenres(genres: RankedGenre[]): WrappedData['listeningPlace'] {
@@ -271,7 +282,7 @@ export function listeningPlace(agg: PlayAggregates, genres: RankedGenre[]): Wrap
       if (re.test(g.name)) add(id, g.share * 10);
     }
   });
-  add('laundromat-3am', lateNight * 6);
+  add('midnight-vinyl', lateNight * 6);
   add('night-taxi', night * 4);
   add('gym-6am', morning * 6);
   add('rooftop-sunset', weekend * 2);

@@ -1,5 +1,5 @@
 import { aggregateHistory, aggregatePlays, metadataRequestFor } from './aggregate';
-import { buildManualWrapped, buildRankedWrapped, buildWrapped, listeningAge, metadataRequestForRanked, minutesTier } from './build';
+import { buildManualWrapped, buildRankedWrapped, buildWrapped, listeningAge, listeningPlaceFromGenres, metadataRequestForRanked, minutesTier, normalizePlaceId } from './build';
 import { artistKey, trackKey } from './normalize';
 import type { MetadataResponse, Play } from './types';
 
@@ -151,5 +151,21 @@ describe('buildRankedWrapped (playlist mode)', () => {
     const req = metadataRequestForRanked(input);
     expect(req.tracks).toHaveLength(5);
     expect(req.artists[0].key).toBe(artistKey('Alpha'));
+  });
+});
+
+describe('listening places', () => {
+  it('maps the retired laundromat to the midnight record player', () => {
+    expect(normalizePlaceId('laundromat-3am')).toBe('midnight-vinyl');
+    expect(normalizePlaceId('road-trip')).toBe('road-trip');
+    expect(normalizePlaceId(undefined)).toBeUndefined();
+  });
+
+  it('indie / lo-fi taste lands in the midnight record player', () => {
+    const place = listeningPlaceFromGenres([
+      { rank: 1, name: 'Bedroom Pop', share: 0.4 },
+      { rank: 2, name: 'Lo-Fi', share: 0.3 },
+    ]);
+    expect(place?.id).toBe('midnight-vinyl');
   });
 });

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { normalizePlaceId } from '@spotless/wrapped-core';
 import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
 import { Artwork } from '../../ui/artwork';
@@ -144,7 +145,7 @@ export class ShareCard {
   protected readonly statusName = computed(() => this.i18n.t(`story.status.names.${this.data().soundStatus.id}`));
   protected readonly placeName = computed(() => {
     const p = this.data().listeningPlace;
-    return p ? this.i18n.t(`story.place.names.${p.id}`) : '';
+    return p ? this.i18n.t(`story.place.names.${normalizePlaceId(p.id)}`) : '';
   });
   protected readonly footerText = computed(() => `${location.host.toUpperCase().replace(/^WWW\./, '')}`);
 }

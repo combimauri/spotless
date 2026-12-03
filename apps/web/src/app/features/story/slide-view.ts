@@ -52,22 +52,6 @@ export class SlideView {
     return this.i18n.t(`story.status.stats.${st.kind}`, { value: st.value, artist: st.artist });
   });
 
-  protected readonly placeName = computed(() => {
-    const p = this.data().listeningPlace;
-    return p ? this.i18n.t(`story.place.names.${p.id}`) : '';
-  });
-  protected readonly placeBecause = computed(() => {
-    const p = this.data().listeningPlace;
-    if (!p) return '';
-    const words = p.descriptors.map((d) => {
-      const key = `story.place.descriptors.${d}`;
-      const v = this.i18n.t(key);
-      return v === key ? d : v;
-    });
-    const sep = this.i18n.lang() === 'es' ? ' y ' : ' and ';
-    const d = words.length > 1 ? words.slice(0, -1).join(', ') + sep + words[words.length - 1] : words[0] ?? '';
-    return this.i18n.t('story.place.because', { d });
-  });
 
   /** Twin's country in the visitor's language (ISO code → "Chile" / "Reino Unido"). */
   protected readonly twinCountry = computed(() => {

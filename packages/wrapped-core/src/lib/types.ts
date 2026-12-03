@@ -162,7 +162,7 @@ export type ListeningPlaceId =
   | 'basement-show'
   | 'beach-bonfire'
   | 'long-haul-flight'
-  | 'laundromat-3am'
+  | 'midnight-vinyl'
   | 'kitchen-dance'
   | 'gym-6am'
   | 'rainy-cabin'

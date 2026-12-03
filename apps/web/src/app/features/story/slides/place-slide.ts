@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { normalizePlaceId } from '@spotless/wrapped-core';
 import type { ListeningPlaceId, WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { FitText } from '../../../ui/fit-text';
@@ -109,7 +110,7 @@ export class PlaceSlide {
   protected readonly ready = signal(false);
   protected readonly reduceMotion = signal(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
-  private readonly placeId = computed<ListeningPlaceId | undefined>(() => this.data().listeningPlace?.id);
+  private readonly placeId = computed<ListeningPlaceId | undefined>(() => normalizePlaceId(this.data().listeningPlace?.id));
   protected readonly video = computed(() => {
     const id = this.placeId();
     return id ? PLACE_VIDEOS[id] : undefined;

@@ -235,7 +235,7 @@ export const es = {
         'basement-show': 'Un sótano lleno, con el piso pegajoso',
         'beach-bonfire': 'Una fogata en la playa',
         'long-haul-flight': 'La ventanilla de un vuelo de 12 horas',
-        'laundromat-3am': 'Una lavandería abierta a las 3 a. m.',
+        'midnight-vinyl': 'Tu cuarto a medianoche, con un disco girando',
         'kitchen-dance': 'La cocina, bailando mientras hierve el agua',
         'gym-6am': 'El gimnasio a las 6 de la mañana',
         'rainy-cabin': 'Una cabaña mientras llueve afuera',

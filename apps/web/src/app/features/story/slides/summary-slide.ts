@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild, viewChildren } from '@angular/core';
 import type { WrappedData } from '@spotless/wrapped-core';
 import { I18n, TranslatePipe } from '../../../core/i18n/i18n';
 import { captureElement, copyLink, download, shareOrDownload } from '../../share/capture';
@@ -14,12 +14,21 @@ import { CardVariant, ShareCard } from '../../share/share-card';
       <h2 class="display title rise-in">{{ 'story.summary.title' | t: { year: data().year } }}</h2>
       <p class="hint fade-in">{{ 'story.summary.hint' | t }}</p>
 
-      <div class="carousel" data-interactive (scroll)="onScroll($event)">
-        @for (v of variants; track v; let i = $index) {
-          <div class="slot" [class.active]="i === active()">
-            <sl-share-card #card [data]="data()" [variant]="v" [paused]="busy()" />
-          </div>
-        }
+      <div class="viewport" data-interactive>
+        <div #carousel class="carousel" (scroll)="onScroll($event)">
+          @for (v of variants; track v; let i = $index) {
+            <div class="slot" [class.active]="i === active()" (click)="select(i)">
+              <sl-share-card #card [data]="data()" [variant]="v" [paused]="busy()" />
+            </div>
+          }
+        </div>
+        <!-- desktop has no swipe: arrows (and clicking a side card) move the carousel -->
+        <button type="button" class="round-btn nav prev" (click)="select(active() - 1)" [disabled]="active() === 0" [attr.aria-label]="'story.summary.prevCard' | t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="round-btn nav next" (click)="select(active() + 1)" [disabled]="active() === variants.length - 1" [attr.aria-label]="'story.summary.nextCard' | t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
       <div class="dots" aria-hidden="true">
@@ -66,10 +75,15 @@ import { CardVariant, ShareCard } from '../../share/share-card';
       font-size: 12px;
       color: var(--ink-dim);
     }
-    .carousel {
+    .viewport {
+      position: relative;
       width: 100%;
       flex: 1;
       min-height: 0;
+    }
+    .carousel {
+      width: 100%;
+      height: 100%;
       display: flex;
       gap: 5cqw;
       overflow-x: auto;
@@ -89,8 +103,22 @@ import { CardVariant, ShareCard } from '../../share/share-card';
       transform: scale(0.92);
       opacity: 0.6;
       transition: transform 0.35s var(--ease-out), opacity 0.35s;
-      &.active { transform: none; opacity: 1; }
+      cursor: pointer;
+      &.active { transform: none; opacity: 1; cursor: default; }
       sl-share-card { height: 100%; width: auto; }
+    }
+    .nav {
+      position: absolute;
+      top: 50%;
+      translate: 0 -50%;
+      display: none;
+      &.prev { left: 4cqw; }
+      &.next { right: 4cqw; }
+      &:disabled { opacity: 0; pointer-events: none; }
+      svg { width: 18px; height: 18px; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav { display: grid; }
     }
     .dots {
       display: flex;
@@ -129,17 +157,29 @@ export class SummarySlide {
   private readonly i18n = inject(I18n);
   private readonly toasts = inject(Toasts);
   private readonly cards = viewChildren('card', { read: ElementRef });
+  private readonly carousel = viewChild.required<ElementRef<HTMLElement>>('carousel');
   protected readonly variants: CardVariant[] = ['year', 'moments', 'identity'];
   protected readonly active = signal(0);
   protected readonly busy = signal(false);
   protected readonly copied = signal(false);
 
+  /** Distance between two snapped cards (card width + gap). */
+  private step(el: HTMLElement): number {
+    const slot = el.firstElementChild as HTMLElement | null;
+    return slot ? slot.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0') : 0;
+  }
+
   protected onScroll(e: Event) {
     const el = e.target as HTMLElement;
-    const slot = el.firstElementChild as HTMLElement | null;
-    if (!slot) return;
-    const step = slot.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0');
+    const step = this.step(el);
+    if (!step) return;
     this.active.set(Math.max(0, Math.min(this.variants.length - 1, Math.round(el.scrollLeft / step))));
+  }
+
+  protected select(i: number) {
+    if (i < 0 || i >= this.variants.length || i === this.active()) return;
+    const el = this.carousel().nativeElement;
+    el.scrollTo({ left: i * this.step(el), behavior: 'smooth' });
   }
 
   private async render(): Promise<Blob> {

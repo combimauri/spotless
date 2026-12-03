@@ -295,6 +295,8 @@ export const es = {
       share: 'Compartir',
       copyLink: 'Copiar link',
       copied: '¡Link copiado!',
+      prevCard: 'Tarjeta anterior',
+      nextCard: 'Tarjeta siguiente',
       again: 'Ver de nuevo',
       create: 'Crear el mío',
       delete: 'Borrar mi Wrapped',

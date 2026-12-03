@@ -297,6 +297,8 @@ export const en: Dict = {
       share: 'Share',
       copyLink: 'Copy link',
       copied: 'Link copied!',
+      prevCard: 'Previous card',
+      nextCard: 'Next card',
       again: 'Watch again',
       create: 'Make mine',
       delete: 'Delete my Wrapped',

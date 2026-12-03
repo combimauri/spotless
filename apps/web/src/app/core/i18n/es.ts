@@ -244,6 +244,8 @@ export const es = {
     place: {
       teaser: 'Si tu música fuera un lugar…',
       label: 'Tu lugar para escuchar',
+      look: 'Desliza para mirar alrededor',
+      lookMouse: 'Arrastra para mirar alrededor',
       because: 'Por toda esa música {d}.',
       descriptors: {
         'late-night': 'de madrugada',
@@ -306,6 +308,12 @@ export const es = {
       year: 'Tu {year}',
       topArtist: 'Artista #1',
       topTrack: 'Canción #1',
+      first: 'Arrancamos por el principio',
+      line: 'En {year} tu artista fue {artist}, y la canción que más pusiste, «{title}» de {by}.',
+      lineArtist: 'En {year} nadie sonó más que {artist}.',
+      lineTrack: 'En {year} la canción que más pusiste fue «{title}» de {by}.',
+      prev: 'Año anterior',
+      next: 'Año siguiente',
     },
     summary: {
       title: 'Tu {year} en resumen',

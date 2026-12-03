@@ -88,7 +88,7 @@ const TIMING: Partial<Record<SlideKind, Pick<Slide, 'autoMs' | 'introMs' | 'self
   'intro-hello': { autoMs: 2600 },
   'intro-count': { introMs: 2600 },
   'age-quiz': { selfAdvance: true },
-  'age-reveal': { introMs: 1200 },
+  'age-reveal': { introMs: 2600 },
   crate: { selfAdvance: true },
   pack: { selfAdvance: true },
 };

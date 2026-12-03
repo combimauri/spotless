@@ -246,6 +246,8 @@ export const en: Dict = {
     place: {
       teaser: 'If your music were a place…',
       label: 'Your listening place',
+      look: 'Swipe to look around',
+      lookMouse: 'Drag to look around',
       because: 'Because of all that {d} music.',
       descriptors: {
         'late-night': 'late-night',
@@ -308,6 +310,12 @@ export const en: Dict = {
       year: 'Your {year}',
       topArtist: '#1 artist',
       topTrack: '#1 song',
+      first: 'Starting from the beginning',
+      line: 'In {year} your artist was {artist}, and the song you played most was "{title}" by {by}.',
+      lineArtist: 'In {year} nobody played more than {artist}.',
+      lineTrack: 'In {year} the song you played most was "{title}" by {by}.',
+      prev: 'Previous year',
+      next: 'Next year',
     },
     summary: {
       title: 'Your {year} in a nutshell',

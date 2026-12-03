@@ -80,8 +80,9 @@
     @if (d.listeningAge; as age) {
       <div class="center-stack">
         <p class="display label rise-in">{{ 'story.age.reveal' | t }}</p>
-        <p class="num age-num pop-in" style="animation-delay: 0.2s">{{ age.age }}</p>
-        <p class="body rise-in" style="animation-delay: 0.6s">{{ 'story.age.because' | t: { from: age.eraStart, to: age.eraEnd } }}</p>
+        <!-- grows from last year's age (or from zero) up to this year's -->
+        <p class="num age-num pop-in" style="animation-delay: 0.2s" [slCountUp]="age.age" [from]="age.previousAge ?? 0" [duration]="1700" [delay]="350"></p>
+        <p class="body rise-in" style="animation-delay: 2.1s">{{ 'story.age.because' | t: { from: age.eraStart, to: age.eraEnd } }}</p>
       </div>
     }
   }

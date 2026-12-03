@@ -27,8 +27,10 @@ export default defineRailway(() => {
       NODE_ENV: 'production',
       DATABASE_URL: db.env.DATABASE_URL,
       // Same origin for the web app, the API and share links (/s/:slug).
-      WEB_ORIGIN: 'https://${{RAILWAY_PUBLIC_DOMAIN}}',
-      PUBLIC_URL: 'https://${{RAILWAY_PUBLIC_DOMAIN}}',
+      WEB_ORIGIN: 'https://spotless.combinatoria.club',
+      PUBLIC_URL: 'https://spotless.combinatoria.club',
+      // Any other host (e.g. *.up.railway.app) is permanently redirected here.
+      CANONICAL_ORIGIN: 'https://spotless.combinatoria.club',
       // Behind Railway's proxy: use X-Forwarded-For for rate limiting.
       TRUST_PROXY: '1',
     },

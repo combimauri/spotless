@@ -23,7 +23,15 @@ export function renderSharePage({ data, targetUrl, canonicalUrl }: SharePageInpu
   if (data && data.minutesListened > 0) bits.push(`${minutes} minutes listened`);
   if (!bits.length) bits.push('A year in music, recapped.');
   const description = `${bits.join(' · ')}. Make your own Spotless Wrapped.`;
-  const image = topArtist?.imageUrl || topTrack?.artworkUrl;
+  // Fallback: the site's own preview image (served by the web app at /og-image.jpg).
+  const siteImage = (() => {
+    try {
+      return `${new URL(canonicalUrl).origin}/og-image.jpg`;
+    } catch {
+      return undefined;
+    }
+  })();
+  const image = topArtist?.imageUrl || topTrack?.artworkUrl || siteImage;
 
   const t = escapeHtml(title);
   const d = escapeHtml(description);

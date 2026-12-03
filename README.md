@@ -114,9 +114,12 @@ docker run -p 3100:3000 -e DATABASE_URL=postgresql://spotless:spotless@host.dock
   -e WEB_ORIGIN=http://localhost:3100 -e PUBLIC_URL=http://localhost:3100 spotless
 ```
 
+**Producción:** https://spotless.combinatoria.club. Es un dominio propio creado con `railway domain`, con DNS CNAME a Railway y un registro TXT de verificación. La dirección `*.up.railway.app` redirige con 301 al dominio propio.
+
 Variables en producción:
 - `DATABASE_URL`: la toma de la base de Railway.
-- `WEB_ORIGIN` y `PUBLIC_URL`: `https://${{RAILWAY_PUBLIC_DOMAIN}}`, o el dominio propio.
+- `WEB_ORIGIN` y `PUBLIC_URL`: `https://spotless.combinatoria.club`.
+- `CANONICAL_ORIGIN`: `https://spotless.combinatoria.club`. Cualquier otro host redirige ahí, salvo `/api/health`.
 - `TRUST_PROXY=1`.
 
 ## Pendientes conocidos

@@ -14,11 +14,12 @@ import { PackSlide } from './slides/pack-slide';
 import { TimeMachineSlide } from './slides/time-machine-slide';
 import { SummarySlide } from './slides/summary-slide';
 import { StatusArt } from './slides/status-art';
+import { PlaceSlide } from './slides/place-slide';
 
 @Component({
   selector: 'sl-slide-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt],
+  imports: [TranslatePipe, Artwork, CountUp, FitText, Logo, ThermalBg, AgeQuiz, GenresSlide, CrateSlide, PackSlide, TimeMachineSlide, SummarySlide, StatusArt, PlaceSlide],
   templateUrl: './slide-view.html',
   styleUrl: './slide-view.scss',
 })

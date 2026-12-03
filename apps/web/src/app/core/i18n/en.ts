@@ -338,6 +338,7 @@ export const en: Dict = {
           'For artwork, 30-second previews and genres we query the public Deezer and iTunes catalogs, sending only song and artist names.',
           'Sound twin: we anonymously compare your top artists with other Wrapped. We never reveal who your twin is.',
           'The app and database are hosted on Railway.',
+          'The "Your listening place" videos come from Mixkit (mixkit.co) under its free license and are served by Spotless: your device never connects to Mixkit.',
         ],
       },
       {

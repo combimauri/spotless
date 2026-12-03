@@ -336,6 +336,7 @@ export const es = {
           'Para portadas, previews de 30 segundos y géneros consultamos los catálogos públicos de Deezer e iTunes, enviando solo nombres de canciones y artistas.',
           'Gemelo sonoro: comparamos de forma anónima tus artistas top con los de otros Wrapped. Nunca mostramos quién es tu gemelo.',
           'La app y la base de datos están alojadas en Railway.',
+          'Los videos de «Tu lugar para escuchar» son de Mixkit (mixkit.co), con su licencia gratuita, y los servimos desde Spotless: tu dispositivo no se conecta a Mixkit.',
         ],
       },
       {

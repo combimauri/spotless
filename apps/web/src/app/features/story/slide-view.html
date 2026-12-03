@@ -178,14 +178,7 @@
 
   <!-- ------------------------------------------------------------- place -->
   @case ('place') {
-    <div class="center-stack place">
-      <div class="place-scene pop-in" aria-hidden="true">
-        <sl-thermal-bg mode="warp" palette="amber" [energy]="0.6" [quality]="0.5" />
-      </div>
-      <p class="display label rise-in" style="animation-delay: 0.2s">{{ 'story.place.label' | t }}</p>
-      <h2 class="display headline-sm rise-in" style="animation-delay: 0.35s">{{ placeName() }}</h2>
-      <p class="body rise-in" style="animation-delay: 0.6s">{{ placeBecause() }}</p>
-    </div>
+    <sl-place-slide [data]="d" />
   }
 
   <!-- ----------------------------------------------------------- artists -->
